@@ -122,3 +122,12 @@ test('renderWechatHtml formats a realistic article with mixed sections, lists, a
   assert.match(html, /data-block="ctaBox"/);
   assert.match(html, /<ul[^>]*>[\s\S]*手术方式[\s\S]*<\/ul>/);
 });
+
+test('renderWechatHtml converts markdown bold markers into strong tags inside rich html', () => {
+  const html = renderWechatHtml('正文包含 **重点提醒**，列表里也有。\n\n- **第一项**\n- 普通项');
+
+  assert.match(html, /<p[^>]*>正文包含 <strong>重点提醒<\/strong>，列表里也有。<\/p>/);
+  assert.match(html, /<li[^>]*><strong>第一项<\/strong><\/li>/);
+  assert.doesNotMatch(html, /\*\*重点提醒\*\*/);
+  assert.doesNotMatch(html, /\*\*第一项\*\*/);
+});
