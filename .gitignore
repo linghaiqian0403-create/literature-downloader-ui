@@ -18,3 +18,11 @@ opencode.json
 
 # packaged/downloaded research artifacts
 *.tar.gz
+
+# downloaded paper datasets and result manifests
+papers/
+metadata.json
+papers_with_pdfs.json
+pdf_download_results.json
+pmc_articles.json
+pmc_download_results.json
