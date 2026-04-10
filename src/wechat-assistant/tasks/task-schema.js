@@ -24,6 +24,8 @@ function createTask(input) {
     wordCountRange: input.wordCountRange || '1200-1800',
     reviewMode: input.reviewMode || 'outline-first',
     autoPushToWechatDraft: Boolean(input.autoPushToWechatDraft),
+    thumbMediaId: input.thumbMediaId || null,
+    coverImagePath: input.coverImagePath || null,
     status: 'pending',
     createdAt: new Date().toISOString(),
   };

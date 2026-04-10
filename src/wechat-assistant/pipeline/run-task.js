@@ -8,6 +8,7 @@ const { readJson, writeJson } = require('../shared/file-utils');
 const {
   createWechatDraft,
   getWechatAccessToken,
+  uploadWechatImage,
 } = require('../wechat/wechat-draft-api');
 
 async function runTask({ config, task, assets, logger, fetchImpl = fetch }) {
@@ -52,6 +53,12 @@ async function runTask({ config, task, assets, logger, fetchImpl = fetch }) {
   }
 
   const accessToken = await getWechatAccessToken(config.wechat, fetchImpl);
+  const thumbMediaId = await resolveThumbMediaId({
+    task,
+    config,
+    accessToken,
+    fetchImpl,
+  });
   const pushResult = await createWechatDraft(
     {
       accessToken,
@@ -59,6 +66,7 @@ async function runTask({ config, task, assets, logger, fetchImpl = fetch }) {
       author: config.wechat.defaultAuthor,
       digest: draft.summary,
       content: html,
+      thumbMediaId,
     },
     fetchImpl
   );
@@ -77,6 +85,28 @@ async function runTask({ config, task, assets, logger, fetchImpl = fetch }) {
   await writeJson(path.join(config.draftsDir, `${task.id}.json`), pushedDraft);
 
   return { status: 'pushed', draft: pushedDraft, compliance, pushResult };
+}
+
+async function resolveThumbMediaId({ task, config, accessToken, fetchImpl }) {
+  if (task.thumbMediaId) {
+    return task.thumbMediaId;
+  }
+
+  const filePath = task.coverImagePath || config.wechat.coverImagePath;
+  if (!filePath) {
+    throw new Error('wechat draft push requires thumbMediaId or coverImagePath');
+  }
+
+  const uploadResult = await uploadWechatImage(
+    {
+      accessToken,
+      filePath,
+      type: 'image',
+    },
+    fetchImpl
+  );
+
+  return uploadResult.mediaId;
 }
 
 function shouldPushToWechat(task) {

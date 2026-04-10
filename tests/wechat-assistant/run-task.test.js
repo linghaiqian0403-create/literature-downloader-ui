@@ -90,6 +90,7 @@ test('runTask blocks risky drafts and saves blocked output without pushing to we
     wordCountRange: '1200-1800',
     reviewMode: 'outline-first',
     autoPushToWechatDraft: true,
+    thumbMediaId: 'thumb-123',
     status: 'pending',
     createdAt: '2026-04-08T00:00:00.000Z',
   };
@@ -167,6 +168,7 @@ test('runTask pushes approved drafts when task autoPushToWechatDraft is true eve
     wordCountRange: '1200-1800',
     reviewMode: 'outline-first',
     autoPushToWechatDraft: true,
+    thumbMediaId: 'thumb-123',
     status: 'pending',
     createdAt: '2026-04-08T00:00:00.000Z',
   };

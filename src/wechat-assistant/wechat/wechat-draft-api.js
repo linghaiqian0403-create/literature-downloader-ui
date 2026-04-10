@@ -3,6 +3,42 @@ const {
   writeTokenCache,
   isTokenValid,
 } = require('./token-cache');
+const fs = require('fs/promises');
+const path = require('path');
+
+async function uploadWechatImage(input, fetchImpl = fetch) {
+  const buffer = await fs.readFile(input.filePath);
+  const form = new FormData();
+  const filename = path.basename(input.filePath) || 'cover.jpg';
+  const contentType = inferImageContentType(filename);
+  const blob = new Blob([buffer], { type: contentType });
+
+  form.append('media', blob, filename);
+
+  const type = input.type || 'image';
+  const response = await fetchImpl(
+    `https://api.weixin.qq.com/cgi-bin/material/add_material?access_token=${input.accessToken}&type=${type}`,
+    {
+      method: 'POST',
+      body: form,
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`wechat media upload failed: ${response.status}`);
+  }
+
+  const payload = await response.json();
+  if (payload.errcode) {
+    throw new Error(`wechat media upload error: ${payload.errcode}`);
+  }
+
+  if (!payload.media_id) {
+    throw new Error('wechat media upload error: missing_media_id');
+  }
+
+  return { mediaId: payload.media_id, url: payload.url || null };
+}
 
 async function createWechatDraft(input, fetchImpl = fetch) {
   const response = await fetchImpl(
@@ -15,8 +51,9 @@ async function createWechatDraft(input, fetchImpl = fetch) {
           {
             title: input.title,
             author: input.author,
-            digest: input.digest,
+            digest: truncateUtf8Bytes(input.digest || '', 120),
             content: input.content,
+            thumb_media_id: input.thumbMediaId,
             need_open_comment: 0,
             only_fans_can_comment: 0,
           },
@@ -39,6 +76,33 @@ async function createWechatDraft(input, fetchImpl = fetch) {
   }
 
   return { mediaId: payload.media_id };
+}
+
+function truncateUtf8Bytes(text, maxBytes) {
+  if (Buffer.byteLength(text, 'utf8') <= maxBytes) {
+    return text;
+  }
+
+  let result = '';
+  for (const char of text) {
+    const next = result + char;
+    if (Buffer.byteLength(next, 'utf8') > maxBytes) {
+      break;
+    }
+    result = next;
+  }
+
+  return result;
+}
+
+function inferImageContentType(filename) {
+  const extension = path.extname(filename).toLowerCase();
+
+  if (extension === '.png') return 'image/png';
+  if (extension === '.gif') return 'image/gif';
+  if (extension === '.webp') return 'image/webp';
+
+  return 'image/jpeg';
 }
 
 function buildTokenExpiry(expiresInSeconds) {
@@ -80,4 +144,6 @@ async function getWechatAccessToken(config, fetchImpl = fetch) {
 module.exports = {
   createWechatDraft,
   getWechatAccessToken,
+  truncateUtf8Bytes,
+  uploadWechatImage,
 };

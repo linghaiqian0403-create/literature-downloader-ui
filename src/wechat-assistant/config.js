@@ -21,6 +21,7 @@ function loadConfig(rootDir = process.cwd()) {
       appId: process.env.WECHAT_APP_ID,
       appSecret: process.env.WECHAT_APP_SECRET,
       defaultAuthor: process.env.WECHAT_DEFAULT_AUTHOR || '公众号助手',
+      coverImagePath: process.env.WECHAT_COVER_IMAGE_PATH || null,
       tokenCacheFile: path.join(
         rootDir,
         process.env.WECHAT_TOKEN_CACHE_FILE || '.cache/wechat-access-token.json'

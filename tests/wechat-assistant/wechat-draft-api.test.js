@@ -7,6 +7,7 @@ const path = require('path');
 const {
   createWechatDraft,
   getWechatAccessToken,
+  uploadWechatImage,
 } = require('../../src/wechat-assistant/wechat/wechat-draft-api');
 
 async function makeTempDir() {
@@ -30,6 +31,7 @@ test('createWechatDraft posts article payload and returns media id', async () =>
       author: '公众号助手',
       digest: '摘要',
       content: '<h1>标题</h1>',
+      thumbMediaId: 'thumb-123',
     },
     fetchImpl
   );
@@ -43,6 +45,7 @@ test('createWechatDraft posts article payload and returns media id', async () =>
         author: '公众号助手',
         digest: '摘要',
         content: '<h1>标题</h1>',
+        thumb_media_id: 'thumb-123',
         need_open_comment: 0,
         only_fans_can_comment: 0,
       },
@@ -185,4 +188,59 @@ test('getWechatAccessToken clamps very small expires_in values to a future cache
   assert.equal(result, 'short-lived-token');
   assert.ok(cachePayload.expires_at >= before);
   assert.ok(cachePayload.expires_at >= after);
+});
+
+test('uploadWechatImage uploads image file and returns media id', async () => {
+  const rootDir = await makeTempDir();
+  const imagePath = path.join(rootDir, 'cover.jpg');
+  await fs.writeFile(imagePath, Buffer.from([1, 2, 3, 4]));
+
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      json: async () => ({ media_id: 'thumb-456' }),
+    };
+  };
+
+  const result = await uploadWechatImage(
+    {
+      accessToken: 'token-abc',
+      filePath: imagePath,
+      type: 'image',
+    },
+    fetchImpl
+  );
+
+  assert.equal(result.mediaId, 'thumb-456');
+  assert.match(calls[0].url, /media\/uploadimg|material\/add_material|media\/upload/);
+  assert.equal(typeof calls[0].options.body.get, 'function');
+  assert.ok(calls[0].options.body.get('media'));
+});
+
+test('createWechatDraft truncates long digest to wechat-safe byte length', async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      json: async () => ({ media_id: 'draft-456' }),
+    };
+  };
+
+  await createWechatDraft(
+    {
+      accessToken: 'token-abc',
+      title: '测试标题',
+      author: '公众号助手',
+      digest: '这是一段很长的摘要'.repeat(30),
+      content: '<h1>标题</h1>',
+      thumbMediaId: 'thumb-123',
+    },
+    fetchImpl
+  );
+
+  const payload = JSON.parse(calls[0].options.body);
+  assert.ok(Buffer.byteLength(payload.articles[0].digest, 'utf8') <= 120);
 });

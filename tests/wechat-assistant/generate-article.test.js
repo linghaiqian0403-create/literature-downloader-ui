@@ -112,6 +112,36 @@ test('invokeJson parses JSON wrapped in fenced code blocks', async () => {
   assert.deepEqual(result, { recommendedTitle: '术后下床时间表' });
 });
 
+test('invokeJson parses standard responses API output blocks', async () => {
+  const fetchImpl = async () => ({
+    ok: true,
+    async json() {
+      return {
+        output: [
+          {
+            type: 'message',
+            role: 'assistant',
+            content: [
+              {
+                type: 'output_text',
+                text: JSON.stringify({ recommendedTitle: '标准 responses 输出' }),
+              },
+            ],
+          },
+        ],
+      };
+    },
+  });
+
+  const result = await invokeJson(
+    { baseUrl: 'https://llm.example/v1', apiKey: 'test-key', model: 'test-model' },
+    'prompt body',
+    fetchImpl
+  );
+
+  assert.deepEqual(result, { recommendedTitle: '标准 responses 输出' });
+});
+
 test('generateArticle runs outline then draft generation and merges the result', async () => {
   const prompts = [];
   const fetchImpl = async (_url, options) => {
@@ -175,6 +205,84 @@ test('generateArticle runs outline then draft generation and merges the result',
     coverSubtitle: '术后活动安排',
     bodyMarkdown: '# 腰椎术后多久能下床\n\n遵医嘱逐步活动。',
   });
+});
+
+test('generateArticle accepts structured outline sections from the live responses API', async () => {
+  let callCount = 0;
+  const fetchImpl = async () => {
+    callCount += 1;
+
+    return {
+      ok: true,
+      async json() {
+        return callCount === 1
+          ? {
+              output: [
+                {
+                  type: 'message',
+                  role: 'assistant',
+                  content: [
+                    {
+                      type: 'output_text',
+                      text: JSON.stringify({
+                        titleOptions: ['腰椎术后多久能下床'],
+                        recommendedTitle: '腰椎术后多久能下床',
+                        outline: [
+                          {
+                            section: '一、先说结论',
+                            points: ['多数患者不需要长期卧床', '要根据术式评估下地时间'],
+                          },
+                        ],
+                        hook: 'hook',
+                        corePoints: [
+                          {
+                            point: '多数患者不需要长期卧床',
+                            detail: '通常要结合术式和医生评估来安排下地时间。',
+                          },
+                        ],
+                        cta: 'cta',
+                      }),
+                    },
+                  ],
+                },
+              ],
+            }
+          : {
+              output_text: JSON.stringify({
+                summary: 'summary',
+                coverSubtitle: 'subtitle',
+                bodyMarkdown: '# 标题\n\n正文',
+              }),
+            };
+      },
+    };
+  };
+
+  const result = await generateArticle({
+    task: {
+      id: 'task-structured-outline',
+      contentLine: 'patient-education',
+      topic: '腰椎术后多久能下床',
+      audience: '患者与家属',
+      style: 'clear-reassuring',
+    },
+    assets: [],
+    llmConfig: { baseUrl: 'https://llm.example/v1', apiKey: 'test-key', model: 'test-model' },
+    fetchImpl,
+  });
+
+  assert.deepEqual(result.outline, [
+    {
+      section: '一、先说结论',
+      points: ['多数患者不需要长期卧床', '要根据术式评估下地时间'],
+    },
+  ]);
+  assert.deepEqual(result.corePoints, [
+    {
+      point: '多数患者不需要长期卧床',
+      detail: '通常要结合术式和医生评估来安排下地时间。',
+    },
+  ]);
 });
 
 test('generateArticle fails fast when outline response misses required fields', async () => {

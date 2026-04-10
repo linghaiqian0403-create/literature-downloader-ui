@@ -39,6 +39,19 @@ test('createTask rejects unsupported content lines', () => {
   );
 });
 
+test('createTask preserves optional wechat cover fields', () => {
+  const task = createTask({
+    topic: '腰椎术后多久能下床',
+    contentLine: 'patient-education',
+    sourceMode: 'hybrid',
+    thumbMediaId: 'thumb-123',
+    coverImagePath: '/tmp/cover.jpg',
+  });
+
+  assert.equal(task.thumbMediaId, 'thumb-123');
+  assert.equal(task.coverImagePath, '/tmp/cover.jpg');
+});
+
 test('saveTask and loadTask persist a task JSON file', async () => {
   const rootDir = await makeTempDir();
   const tasksDir = path.join(rootDir, 'tasks');
