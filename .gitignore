@@ -5,3 +5,16 @@ publish-logs/*.log
 drafts/*.json
 tasks/task-*.json
 content-assets/*.json
+
+# local tool state
+.claude/
+.opencode/
+opencode.json
+
+# office/editor temp files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# packaged/downloaded research artifacts
+*.tar.gz
