@@ -1,0 +1,7 @@
+node_modules/
+.env
+.opencode_runs/
+publish-logs/*.log
+drafts/*.json
+tasks/task-*.json
+content-assets/*.json

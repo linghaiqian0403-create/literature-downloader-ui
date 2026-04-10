@@ -1,0 +1,14 @@
+{
+  "scripts": {
+    "test": "node --test tests/wechat-assistant/*.test.js",
+    "wechat:task": "node src/wechat-assistant/index.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "docx": "^9.6.1",
+    "dotenv": "^16.4.5",
+    "fast-xml-parser": "^4.5.0",
+    "pptxgenjs": "^4.0.1",
+    "xlsx": "^0.18.5"
+  }
+}

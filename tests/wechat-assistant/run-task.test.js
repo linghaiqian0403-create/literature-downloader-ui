@@ -1,0 +1,288 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs/promises');
+const os = require('os');
+const path = require('path');
+
+const { readJson, writeJson } = require('../../src/wechat-assistant/shared/file-utils');
+const { runTask } = require('../../src/wechat-assistant/pipeline/run-task');
+
+async function makeTempDir() {
+  return fs.mkdtemp(path.join(os.tmpdir(), 'wechat-assistant-run-task-'));
+}
+
+async function makeConfig(rootDir, overrides = {}) {
+  const config = {
+    rootDir,
+    tasksDir: path.join(rootDir, 'tasks'),
+    draftsDir: path.join(rootDir, 'drafts'),
+    assetsDir: path.join(rootDir, 'content-assets'),
+    logsDir: path.join(rootDir, 'publish-logs'),
+    complianceRulesFile: path.join(rootDir, 'config', 'wechat-assistant.compliance-rules.json'),
+    llm: {
+      baseUrl: 'https://llm.invalid/v1',
+      apiKey: 'dummy-key',
+      model: 'dummy-model',
+    },
+    wechat: {
+      appId: 'app-id',
+      appSecret: 'app-secret',
+      defaultAuthor: '公众号助手',
+      tokenCacheFile: path.join(rootDir, '.cache', 'wechat-access-token.json'),
+      autoPushDraft: true,
+    },
+  };
+
+  await writeJson(config.complianceRulesFile, []);
+
+  return {
+    ...config,
+    ...overrides,
+    llm: { ...config.llm, ...(overrides.llm || {}) },
+    wechat: { ...config.wechat, ...(overrides.wechat || {}) },
+  };
+}
+
+function makeLogger() {
+  const entries = [];
+
+  return {
+    entries,
+    async info(message, meta = {}) {
+      entries.push({ level: 'info', message, meta });
+    },
+    async warn(message, meta = {}) {
+      entries.push({ level: 'warn', message, meta });
+    },
+    async error(message, meta = {}) {
+      entries.push({ level: 'error', message, meta });
+    },
+  };
+}
+
+function makeFetchQueue(responses, calls) {
+  return async (url, options = {}) => {
+    calls.push({ url, options });
+    const next = responses.shift();
+    assert.ok(next, `unexpected fetch call for ${url}`);
+
+    return {
+      ok: next.ok !== false,
+      status: next.status || 200,
+      json: async () => next.json,
+    };
+  };
+}
+
+test('runTask blocks risky drafts and saves blocked output without pushing to wechat', async () => {
+  const rootDir = await makeTempDir();
+  const config = await makeConfig(rootDir);
+  const logger = makeLogger();
+  const calls = [];
+  const task = {
+    id: 'task-blocked',
+    topic: '术后恢复',
+    contentLine: 'patient-education',
+    sourceMode: 'hybrid',
+    audience: '患者',
+    goal: 'push-to-wechat-draft',
+    style: 'clear-reassuring',
+    wordCountRange: '1200-1800',
+    reviewMode: 'outline-first',
+    autoPushToWechatDraft: true,
+    status: 'pending',
+    createdAt: '2026-04-08T00:00:00.000Z',
+  };
+
+  await writeJson(config.complianceRulesFile, [
+    {
+      id: 'absolute-cure',
+      pattern: '彻底根治',
+      severity: 'high',
+      message: '禁止绝对化疗效表述',
+    },
+  ]);
+
+  const result = await runTask({
+    config,
+    task,
+    assets: [{ title: '腰椎术后宣教', reusableSnippets: ['遵医嘱复查'] }],
+    logger,
+    fetchImpl: makeFetchQueue(
+      [
+        {
+          json: {
+            output_text: JSON.stringify({
+              titleOptions: ['术后恢复怎么做'],
+              recommendedTitle: '术后恢复怎么做',
+              outline: ['恢复节奏', '复查节点'],
+              hook: '很多患者都关心恢复时间。',
+              corePoints: ['规律活动', '及时复查'],
+              cta: '按医生要求复诊',
+            }),
+          },
+        },
+        {
+          json: {
+            output_text: JSON.stringify({
+              summary: '术后恢复摘要',
+              coverSubtitle: '恢复节奏说明',
+              bodyMarkdown: '这个手术可以彻底根治所有问题。',
+            }),
+          },
+        },
+      ],
+      calls
+    ),
+  });
+
+  assert.equal(result.status, 'blocked');
+  assert.equal(result.compliance.passed, false);
+  assert.equal(calls.length, 2);
+  assert.equal(logger.entries[0].level, 'warn');
+
+  const savedTask = await readJson(path.join(config.tasksDir, 'task-blocked.json'));
+  const savedDraft = await readJson(path.join(config.draftsDir, 'task-blocked.json'));
+
+  assert.equal(savedTask.id, 'task-blocked');
+  assert.equal(savedDraft.status, 'blocked');
+  assert.equal(savedDraft.complianceReport.passed, false);
+});
+
+test('runTask pushes approved drafts when task autoPushToWechatDraft is true even if global auto-push is disabled', async () => {
+  const rootDir = await makeTempDir();
+  const config = await makeConfig(rootDir, {
+    wechat: { autoPushDraft: false },
+  });
+  const logger = makeLogger();
+  const calls = [];
+  const task = {
+    id: 'task-approved',
+    topic: '术后多久下地',
+    contentLine: 'patient-education',
+    sourceMode: 'hybrid',
+    audience: '患者',
+    goal: 'push-to-wechat-draft',
+    style: 'clear-reassuring',
+    wordCountRange: '1200-1800',
+    reviewMode: 'outline-first',
+    autoPushToWechatDraft: true,
+    status: 'pending',
+    createdAt: '2026-04-08T00:00:00.000Z',
+  };
+
+  const result = await runTask({
+    config,
+    task,
+    assets: [{ title: '康复资料', reusableSnippets: ['循序渐进活动'] }],
+    logger,
+    fetchImpl: makeFetchQueue(
+      [
+        {
+          json: {
+            output_text: JSON.stringify({
+              titleOptions: ['术后多久能下地'],
+              recommendedTitle: '术后多久能下地',
+              outline: ['先看恢复目标', '再看活动安排'],
+              hook: '别急着和别人比恢复速度。',
+              corePoints: ['看手术方式', '看医生评估'],
+              cta: '按医生安排复查',
+            }),
+          },
+        },
+        {
+          json: {
+            output_text: JSON.stringify({
+              summary: '术后活动摘要',
+              coverSubtitle: '恢复节奏参考',
+              bodyMarkdown: '# 术后多久能下地\n\n先听医生安排，再逐步活动。',
+            }),
+          },
+        },
+        {
+          json: {
+            access_token: 'wechat-token',
+            expires_in: 7200,
+          },
+        },
+        {
+          json: {
+            media_id: 'media-123',
+          },
+        },
+      ],
+      calls
+    ),
+  });
+
+  assert.equal(result.status, 'pushed');
+  assert.equal(result.draft.bodyHtml, '<h1>术后多久能下地</h1>\n<p>先听医生安排，再逐步活动。</p>');
+  assert.equal(calls.length, 4);
+  assert.deepEqual(result.pushResult, { mediaId: 'media-123' });
+  assert.equal(logger.entries[0].message, 'draft pushed to wechat');
+
+  const savedDraft = await readJson(path.join(config.draftsDir, 'task-approved.json'));
+  assert.equal(savedDraft.status, 'pushed');
+  assert.deepEqual(savedDraft.pushResult, { mediaId: 'media-123' });
+  assert.equal(savedDraft.bodyHtml, result.draft.bodyHtml);
+});
+
+test('runTask approves drafts without push when task autoPushToWechatDraft is false', async () => {
+  const rootDir = await makeTempDir();
+  const config = await makeConfig(rootDir, {
+    wechat: { autoPushDraft: true },
+  });
+  const logger = makeLogger();
+  const calls = [];
+  const task = {
+    id: 'task-no-push',
+    topic: '术后多久下地',
+    contentLine: 'patient-education',
+    sourceMode: 'hybrid',
+    audience: '患者',
+    goal: 'push-to-wechat-draft',
+    style: 'clear-reassuring',
+    wordCountRange: '1200-1800',
+    reviewMode: 'outline-first',
+    autoPushToWechatDraft: false,
+    status: 'pending',
+    createdAt: '2026-04-08T00:00:00.000Z',
+  };
+
+  const result = await runTask({
+    config,
+    task,
+    assets: [{ title: '康复资料', reusableSnippets: ['循序渐进活动'] }],
+    logger,
+    fetchImpl: makeFetchQueue(
+      [
+        {
+          json: {
+            output_text: JSON.stringify({
+              titleOptions: ['术后多久能下地'],
+              recommendedTitle: '术后多久能下地',
+              outline: ['先看恢复目标', '再看活动安排'],
+              hook: '别急着和别人比恢复速度。',
+              corePoints: ['看手术方式', '看医生评估'],
+              cta: '按医生安排复查',
+            }),
+          },
+        },
+        {
+          json: {
+            output_text: JSON.stringify({
+              summary: '术后活动摘要',
+              coverSubtitle: '恢复节奏参考',
+              bodyMarkdown: '# 术后多久能下地\n\n先听医生安排，再逐步活动。',
+            }),
+          },
+        },
+      ],
+      calls
+    ),
+  });
+
+  assert.equal(result.status, 'approved');
+  assert.equal(calls.length, 2);
+  assert.equal(logger.entries[0].message, 'draft approved without push');
+});

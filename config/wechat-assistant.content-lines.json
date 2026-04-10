@@ -1,0 +1,12 @@
+{
+  "patient-education": {
+    "label": "患者科普",
+    "headlineStyle": "痛点开头，明确结论，减少恐慌",
+    "cta": "提醒患者按医生要求复诊或检查"
+  },
+  "doctor-brand": {
+    "label": "医生品牌",
+    "headlineStyle": "观点切入，体现临床经验和判断",
+    "cta": "建立专业信任，不做硬性销售"
+  }
+}

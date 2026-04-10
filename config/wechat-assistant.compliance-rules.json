@@ -1,0 +1,20 @@
+[
+  {
+    "id": "absolute-cure",
+    "pattern": "彻底根治|包治|百分之百治好",
+    "severity": "high",
+    "message": "禁止绝对化疗效表述"
+  },
+  {
+    "id": "fear-marketing",
+    "pattern": "再不治就会瘫痪|不做就一定恶化",
+    "severity": "high",
+    "message": "禁止恐惧营销"
+  },
+  {
+    "id": "hard-sell",
+    "pattern": "立刻加我微信|马上私信预约",
+    "severity": "medium",
+    "message": "导流话术需要人工确认"
+  }
+]
