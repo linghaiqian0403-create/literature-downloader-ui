@@ -1,43 +1,26 @@
-function renderWechatHtml(markdown) {
-  const source = typeof markdown === 'string' ? markdown : '';
+const { parseWechatBlocks } = require('./wechat-block-parser');
+const { renderWechatBlocks } = require('./wechat-block-renderer');
+const { applyWechatBlockRules } = require('./wechat-block-rules');
+const { getWechatTheme } = require('./wechat-theme');
 
-  return source
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block) => {
-      if (block.startsWith('## ')) {
-        return renderHeadingBlock('h2', block.slice(3));
-      }
+const DEFAULT_THEME = getWechatTheme();
 
-      if (block.startsWith('# ')) {
-        return renderHeadingBlock('h1', block.slice(2));
-      }
+function renderWechatHtml(markdown, options = {}) {
+  const blocks = applyWechatBlockRules(parseWechatBlocks(markdown));
+  const theme = options.theme || getWechatTheme(options.contentLine);
 
-      return `<p>${escapeHtml(block)}</p>`;
-    })
-    .join('\n');
-}
-
-function renderHeadingBlock(tagName, content) {
-  const [heading, ...rest] = content.split('\n');
-  const parts = [`<${tagName}>${escapeHtml(heading.trim())}</${tagName}>`];
-  const paragraph = rest.join('\n').trim();
-
-  if (paragraph) {
-    parts.push(`<p>${escapeHtml(paragraph)}</p>`);
-  }
-
-  return parts.join('\n');
+  return renderWechatBlocks(blocks, theme, escapeHtml);
 }
 
 function escapeHtml(text) {
-  return text
+  return String(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }
 
 module.exports = {
+  DEFAULT_THEME,
+  escapeHtml,
   renderWechatHtml,
 };

@@ -37,7 +37,9 @@ async function runTask({ config, task, assets, logger, fetchImpl = fetch }) {
     return { status: 'blocked', draft, compliance };
   }
 
-  const html = renderWechatHtml(draft.bodyMarkdown);
+  const html = renderWechatHtml(draft.bodyMarkdown, {
+    contentLine: task.contentLine,
+  });
   const savedDraft = {
     ...draft,
     bodyHtml: html,
