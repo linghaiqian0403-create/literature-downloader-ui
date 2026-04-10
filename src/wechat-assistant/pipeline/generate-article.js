@@ -35,13 +35,62 @@ function requireStringArray(stage, value, fieldName) {
   }
 }
 
+function isStructuredOutlineSection(item) {
+  return Boolean(
+    item &&
+    typeof item === 'object' &&
+    !Array.isArray(item) &&
+    typeof item.section === 'string' &&
+    Array.isArray(item.points) &&
+    item.points.every((point) => typeof point === 'string')
+  );
+}
+
+function isStructuredCorePoint(item) {
+  return Boolean(
+    item &&
+    typeof item === 'object' &&
+    !Array.isArray(item) &&
+    typeof item.point === 'string' &&
+    typeof item.detail === 'string'
+  );
+}
+
+function requireOutlineArray(stage, value, fieldName) {
+  requireArray(stage, value, fieldName);
+
+  const items = value[fieldName];
+  const isStringArray = items.every((item) => typeof item === 'string');
+  const isStructuredArray = items.every((item) => isStructuredOutlineSection(item));
+
+  if (!isStringArray && !isStructuredArray) {
+    throw new Error(
+      `${stage} response field ${fieldName} must be an array of strings or structured outline sections`
+    );
+  }
+}
+
+function requireCorePointsArray(stage, value, fieldName) {
+  requireArray(stage, value, fieldName);
+
+  const items = value[fieldName];
+  const isStringArray = items.every((item) => typeof item === 'string');
+  const isStructuredArray = items.every((item) => isStructuredCorePoint(item));
+
+  if (!isStringArray && !isStructuredArray) {
+    throw new Error(
+      `${stage} response field ${fieldName} must be an array of strings or structured core points`
+    );
+  }
+}
+
 function validateOutlineResult(value) {
   validateObject('outline', value);
   requireStringArray('outline', value, 'titleOptions');
   requireString('outline', value, 'recommendedTitle');
-  requireStringArray('outline', value, 'outline');
+  requireOutlineArray('outline', value, 'outline');
   requireString('outline', value, 'hook');
-  requireStringArray('outline', value, 'corePoints');
+  requireCorePointsArray('outline', value, 'corePoints');
   requireString('outline', value, 'cta');
 
   return value;

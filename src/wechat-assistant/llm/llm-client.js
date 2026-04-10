@@ -9,6 +9,33 @@ function extractJsonText(outputText) {
   return trimmed;
 }
 
+function extractResponseOutputText(payload) {
+  if (typeof payload.output_text === 'string' && payload.output_text.trim() !== '') {
+    return payload.output_text;
+  }
+
+  if (!Array.isArray(payload.output)) {
+    return null;
+  }
+
+  for (const item of payload.output) {
+    if (!item || !Array.isArray(item.content)) {
+      continue;
+    }
+
+    for (const contentItem of item.content) {
+      if (contentItem && contentItem.type === 'output_text' && typeof contentItem.text === 'string') {
+        const text = contentItem.text.trim();
+        if (text !== '') {
+          return contentItem.text;
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
 async function invokeJson(config, prompt, fetchImpl = fetch) {
   const response = await fetchImpl(`${config.baseUrl}/responses`, {
     method: 'POST',
@@ -27,13 +54,14 @@ async function invokeJson(config, prompt, fetchImpl = fetch) {
   }
 
   const payload = await response.json();
+  const outputText = extractResponseOutputText(payload);
 
-  if (typeof payload.output_text !== 'string' || payload.output_text.trim() === '') {
+  if (typeof outputText !== 'string' || outputText.trim() === '') {
     throw new Error('llm response missing output_text');
   }
 
   try {
-    return JSON.parse(extractJsonText(payload.output_text));
+    return JSON.parse(extractJsonText(outputText));
   } catch (_error) {
     throw new Error('llm response output_text is not valid JSON');
   }
@@ -41,5 +69,6 @@ async function invokeJson(config, prompt, fetchImpl = fetch) {
 
 module.exports = {
   extractJsonText,
+  extractResponseOutputText,
   invokeJson,
 };

@@ -216,7 +216,8 @@ test('runTask pushes approved drafts when task autoPushToWechatDraft is true eve
   });
 
   assert.equal(result.status, 'pushed');
-  assert.equal(result.draft.bodyHtml, '<h1>术后多久能下地</h1>\n<p>先听医生安排，再逐步活动。</p>');
+  assert.match(result.draft.bodyHtml, /<h1 style="[^"]+">术后多久能下地<\/h1>/);
+  assert.match(result.draft.bodyHtml, /<p style="[^"]+">先听医生安排，再逐步活动。<\/p>/);
   assert.equal(calls.length, 4);
   assert.deepEqual(result.pushResult, { mediaId: 'media-123' });
   assert.equal(logger.entries[0].message, 'draft pushed to wechat');
@@ -285,4 +286,61 @@ test('runTask approves drafts without push when task autoPushToWechatDraft is fa
   assert.equal(result.status, 'approved');
   assert.equal(calls.length, 2);
   assert.equal(logger.entries[0].message, 'draft approved without push');
+});
+
+test('runTask renders doctor-brand drafts with the doctor-brand theme', async () => {
+  const rootDir = await makeTempDir();
+  const config = await makeConfig(rootDir, {
+    wechat: { autoPushDraft: false },
+  });
+  const logger = makeLogger();
+  const calls = [];
+
+  const result = await runTask({
+    config,
+    task: {
+      id: 'task-doctor-theme',
+      topic: '门诊故事',
+      contentLine: 'doctor-brand',
+      sourceMode: 'hybrid',
+      audience: '患者',
+      goal: 'push-to-wechat-draft',
+      style: 'professional-warm',
+      wordCountRange: '1200-1800',
+      reviewMode: 'outline-first',
+      autoPushToWechatDraft: false,
+      status: 'pending',
+      createdAt: '2026-04-10T00:00:00.000Z',
+    },
+    assets: [],
+    logger,
+    fetchImpl: makeFetchQueue(
+      [
+        {
+          json: {
+            output_text: JSON.stringify({
+              titleOptions: ['门诊故事'],
+              recommendedTitle: '门诊故事',
+              outline: ['一段门诊观察'],
+              hook: 'hook',
+              corePoints: ['point'],
+              cta: 'cta',
+            }),
+          },
+        },
+        {
+          json: {
+            output_text: JSON.stringify({
+              summary: 'summary',
+              coverSubtitle: 'subtitle',
+              bodyMarkdown: '## 小节\n\n正文',
+            }),
+          },
+        },
+      ],
+      calls
+    ),
+  });
+
+  assert.match(result.draft.bodyHtml, /border-left: 4px solid #0f766e/);
 });
