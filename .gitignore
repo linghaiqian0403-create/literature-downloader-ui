@@ -1,10 +1,12 @@
 node_modules/
 .env
 .worktrees/
+.cache/
 .opencode_runs/
 publish-logs/*.log
 drafts/*.json
 tasks/task-*.json
+tasks/live-push-task.json
 content-assets/*.json
 
 # local tool state
