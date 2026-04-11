@@ -30,6 +30,14 @@ const THEMES = {
     warningBoxText: 'margin: 0; font-size: 15px; line-height: 1.8; color: #713f12;',
     ctaBox: 'margin: 24px 0 0; padding: 16px 18px; background: #f8fafc; border-radius: 12px; border: 1px solid #cbd5e1;',
     ctaBoxText: 'margin: 0; font-size: 15px; line-height: 1.8; color: #334155;',
+    opinionLeadBox: 'margin: 0 0 18px; padding: 16px 18px; background: #f2fbf9; border-radius: 12px; border-left: 4px solid #0f766e;',
+    opinionLeadBoxText: 'margin: 0; font-size: 16px; line-height: 1.85; color: #16323f; font-weight: 600;',
+    clinicalObservationBox: 'margin: 0 0 18px; padding: 14px 16px; background: #f7fbfa; border-radius: 10px; border-left: 4px solid #2ea597;',
+    clinicalObservationBoxText: 'margin: 0; font-size: 15px; line-height: 1.8; color: #18453f;',
+    professionalJudgmentBox: 'margin: 0 0 18px; padding: 16px 18px; background: #eef6f5; border-radius: 12px; border: 1px solid #c8dfdb;',
+    professionalJudgmentBoxText: 'margin: 0; font-size: 15px; line-height: 1.8; color: #16323f; font-weight: 600;',
+    expertReminderBox: 'margin: 24px 0 0; padding: 16px 18px; background: #f8fafc; border-radius: 12px; border-left: 4px solid #475569;',
+    expertReminderBoxText: 'margin: 0; font-size: 15px; line-height: 1.8; color: #334155;',
   },
 };
 

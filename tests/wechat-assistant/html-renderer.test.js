@@ -90,6 +90,56 @@ test('renderWechatHtml uses doctor-brand theme styles when requested', () => {
   assert.match(html, /border-left: 4px solid #0f766e/);
 });
 
+test('renderWechatHtml upgrades opinion-led doctor-brand paragraphs into opinionLeadBox', () => {
+  const html = renderWechatHtml('很多人以为恢复快就说明手术做得更成功。', {
+    contentLine: 'doctor-brand',
+  });
+
+  assert.match(html, /data-block="opinionLeadBox"/);
+});
+
+test('renderWechatHtml upgrades clinical observation doctor-brand paragraphs into clinicalObservationBox', () => {
+  const html = renderWechatHtml('在门诊中，我更常看到的是患者过度焦虑恢复速度。', {
+    contentLine: 'doctor-brand',
+  });
+
+  assert.match(html, /data-block="clinicalObservationBox"/);
+});
+
+test('renderWechatHtml upgrades professional judgment doctor-brand paragraphs into professionalJudgmentBox', () => {
+  const html = renderWechatHtml('我更关注的是术后神经症状是否稳定，而不是下地是不是比别人早。', {
+    contentLine: 'doctor-brand',
+  });
+
+  assert.match(html, /data-block="professionalJudgmentBox"/);
+});
+
+test('renderWechatHtml upgrades tail reminder doctor-brand paragraphs into expertReminderBox', () => {
+  const html = renderWechatHtml('正文段落。\n\n最后提醒大家，恢复节奏应服从手术团队判断。', {
+    contentLine: 'doctor-brand',
+  });
+
+  assert.match(html, /data-block="expertReminderBox"/);
+});
+
+test('renderWechatHtml renders opinionLeadBox with doctor-brand styling', () => {
+  const html = renderWechatHtml('很多人以为恢复快就说明手术做得更成功。', {
+    contentLine: 'doctor-brand',
+  });
+
+  assert.match(html, /data-block="opinionLeadBox"/);
+  assert.match(html, /border-left: 4px solid #0f766e/);
+});
+
+test('renderWechatHtml renders professionalJudgmentBox with doctor-brand styling', () => {
+  const html = renderWechatHtml('我更关注的是术后神经症状是否稳定。', {
+    contentLine: 'doctor-brand',
+  });
+
+  assert.match(html, /data-block="professionalJudgmentBox"/);
+  assert.match(html, /background: #eef6f5/);
+});
+
 test('renderWechatHtml formats a realistic article with mixed sections, lists, and callouts', () => {
   const markdown = [
     '# 腰椎间盘突出术后多久能下地？',
@@ -121,6 +171,30 @@ test('renderWechatHtml formats a realistic article with mixed sections, lists, a
   assert.match(html, /data-block="warningBox"/);
   assert.match(html, /data-block="ctaBox"/);
   assert.match(html, /<ul[^>]*>[\s\S]*手术方式[\s\S]*<\/ul>/);
+});
+
+test('renderWechatHtml formats a realistic doctor-brand article with opinion, observation, judgment, and reminder modules', () => {
+  const markdown = [
+    '# 门诊里，我更担心的是患者过早和别人比较恢复速度',
+    '',
+    '很多人以为恢复快就一定代表手术做得更成功。',
+    '',
+    '在门诊中，我更常看到的是患者因为焦虑而不断放大正常恢复期的不适。',
+    '',
+    '## 真正需要关注什么',
+    '',
+    '我更关注的是术后神经症状是否稳定，以及活动耐受度是不是循序改善。',
+    '',
+    '最后提醒大家，恢复节奏应服从手术团队判断，而不是服从别人分享的恢复日记。',
+  ].join('\n');
+
+  const html = renderWechatHtml(markdown, { contentLine: 'doctor-brand' });
+
+  assert.match(html, /data-block="opinionLeadBox"/);
+  assert.match(html, /data-block="clinicalObservationBox"/);
+  assert.match(html, /data-block="professionalJudgmentBox"/);
+  assert.match(html, /data-block="expertReminderBox"/);
+  assert.match(html, /border-left: 4px solid #0f766e/);
 });
 
 test('renderWechatHtml converts markdown bold markers into strong tags inside rich html', () => {

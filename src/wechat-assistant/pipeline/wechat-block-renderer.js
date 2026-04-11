@@ -3,7 +3,9 @@ function renderWechatBlocks(blocks, theme, escapeHtml) {
 }
 
 function renderBlock(block, theme, escapeHtml) {
-  switch (block.type) {
+  const blockType = getRenderableBlockType(block);
+
+  switch (blockType) {
     case 'h1':
       return `<h1 style="${theme.h1}">${renderInlineMarkdown(block.text, escapeHtml)}</h1>`;
     case 'h2':
@@ -11,7 +13,7 @@ function renderBlock(block, theme, escapeHtml) {
     case 'h3':
       return `<h3 style="${theme.h3}">${renderInlineMarkdown(block.text, escapeHtml)}</h3>`;
     case 'paragraph':
-      return `<p style="${theme.paragraph}">${renderInlineMarkdown(block.text, escapeHtml)}</p>`;
+      return renderParagraph(block, theme, escapeHtml);
     case 'unorderedList':
       return `<ul style="${theme.ul}">${renderListItems(block.items, theme, escapeHtml)}</ul>`;
     case 'orderedList':
@@ -26,9 +28,35 @@ function renderBlock(block, theme, escapeHtml) {
       return `<section data-block="warningBox" style="${theme.warningBox}"><p style="${theme.warningBoxText}">${renderInlineMarkdown(block.text, escapeHtml)}</p></section>`;
     case 'ctaBox':
       return `<section data-block="ctaBox" style="${theme.ctaBox}"><p style="${theme.ctaBoxText}">${renderInlineMarkdown(block.text, escapeHtml)}</p></section>`;
+    case 'opinionLeadBox':
+      return `<section data-block="opinionLeadBox" style="${theme.opinionLeadBox}"><p style="${theme.opinionLeadBoxText}">${renderInlineMarkdown(block.text, escapeHtml)}</p></section>`;
+    case 'clinicalObservationBox':
+      return `<section data-block="clinicalObservationBox" style="${theme.clinicalObservationBox}"><p style="${theme.clinicalObservationBoxText}">${renderInlineMarkdown(block.text, escapeHtml)}</p></section>`;
+    case 'professionalJudgmentBox':
+      return `<section data-block="professionalJudgmentBox" style="${theme.professionalJudgmentBox}"><p style="${theme.professionalJudgmentBoxText}">${renderInlineMarkdown(block.text, escapeHtml)}</p></section>`;
+    case 'expertReminderBox':
+      return `<section data-block="expertReminderBox" style="${theme.expertReminderBox}"><p style="${theme.expertReminderBoxText}">${renderInlineMarkdown(block.text, escapeHtml)}</p></section>`;
     default:
-      return `<p style="${theme.paragraph}">${renderInlineMarkdown(block.text || '', escapeHtml)}</p>`;
+      return renderParagraph(block, theme, escapeHtml);
   }
+}
+
+function renderParagraph(block, theme, escapeHtml) {
+  const attrs = block.attributes
+    ? Object.entries(block.attributes)
+        .map(([key, value]) => ` ${key}="${escapeHtml(value)}"`)
+        .join('')
+    : '';
+
+  return `<p${attrs} style="${theme.paragraph}">${renderInlineMarkdown(block.text || '', escapeHtml)}</p>`;
+}
+
+function getRenderableBlockType(block) {
+  if (block.type === 'paragraph' && block.attributes && typeof block.attributes['data-block'] === 'string') {
+    return block.attributes['data-block'];
+  }
+
+  return block.type;
 }
 
 function renderListItems(items, theme, escapeHtml) {

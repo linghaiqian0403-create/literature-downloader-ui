@@ -346,3 +346,64 @@ test('runTask renders doctor-brand drafts with the doctor-brand theme', async ()
 
   assert.match(result.draft.bodyHtml, /border-left: 4px solid #0f766e/);
 });
+
+test('runTask renders doctor-brand-specific modules in the final html output', async () => {
+  const rootDir = await makeTempDir();
+  const config = await makeConfig(rootDir, {
+    wechat: { autoPushDraft: false },
+  });
+  const logger = makeLogger();
+  const calls = [];
+
+  const result = await runTask({
+    config,
+    task: {
+      id: 'task-doctor-brand-modules',
+      topic: '门诊故事',
+      contentLine: 'doctor-brand',
+      sourceMode: 'hybrid',
+      audience: '患者',
+      goal: 'push-to-wechat-draft',
+      style: 'professional-warm',
+      wordCountRange: '1200-1800',
+      reviewMode: 'outline-first',
+      autoPushToWechatDraft: false,
+      status: 'pending',
+      createdAt: '2026-04-10T00:00:00.000Z',
+    },
+    assets: [],
+    logger,
+    fetchImpl: makeFetchQueue(
+      [
+        {
+          json: {
+            output_text: JSON.stringify({
+              titleOptions: ['门诊故事'],
+              recommendedTitle: '门诊故事',
+              outline: ['一段门诊观察'],
+              hook: 'hook',
+              corePoints: ['point'],
+              cta: 'cta',
+            }),
+          },
+        },
+        {
+          json: {
+            output_text: JSON.stringify({
+              summary: 'summary',
+              coverSubtitle: 'subtitle',
+              bodyMarkdown:
+                '很多人以为恢复快就说明手术做得更成功。\n\n在门诊中，我更常看到的是患者过度焦虑恢复速度。\n\n我更关注的是术后神经症状是否稳定。\n\n最后提醒大家，恢复节奏应服从手术团队判断。',
+            }),
+          },
+        },
+      ],
+      calls
+    ),
+  });
+
+  assert.match(result.draft.bodyHtml, /data-block="opinionLeadBox"/);
+  assert.match(result.draft.bodyHtml, /data-block="clinicalObservationBox"/);
+  assert.match(result.draft.bodyHtml, /data-block="professionalJudgmentBox"/);
+  assert.match(result.draft.bodyHtml, /data-block="expertReminderBox"/);
+});
