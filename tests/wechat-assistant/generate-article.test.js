@@ -285,6 +285,73 @@ test('generateArticle accepts structured outline sections from the live response
   ]);
 });
 
+test('generateArticle accepts structured core points that use description from the live responses API', async () => {
+  let callCount = 0;
+  const fetchImpl = async () => {
+    callCount += 1;
+
+    return {
+      ok: true,
+      async json() {
+        return callCount === 1
+          ? {
+              output: [
+                {
+                  type: 'message',
+                  role: 'assistant',
+                  content: [
+                    {
+                      type: 'output_text',
+                      text: JSON.stringify({
+                        titleOptions: ['骨质疏松患者摔倒后为什么容易骨折'],
+                        recommendedTitle: '骨质疏松患者摔倒后为什么容易骨折',
+                        outline: ['先解释骨骼为什么会变脆'],
+                        hook: 'hook',
+                        corePoints: [
+                          {
+                            point: '骨密度下降后骨小梁支撑会变差',
+                            description: '骨头外表看起来没有变化，但内部支撑结构会变得更脆弱，所以轻微外力也更容易造成骨折。',
+                          },
+                        ],
+                        cta: 'cta',
+                      }),
+                    },
+                  ],
+                },
+              ],
+            }
+          : {
+              output_text: JSON.stringify({
+                summary: 'summary',
+                coverSubtitle: 'subtitle',
+                bodyMarkdown: '# 标题\n\n正文',
+              }),
+            };
+      },
+    };
+  };
+
+  const result = await generateArticle({
+    task: {
+      id: 'task-structured-core-point-description',
+      contentLine: 'patient-education',
+      topic: '骨质疏松患者摔倒后为什么容易骨折',
+      audience: '患者与家属',
+      style: 'clear-reassuring',
+    },
+    assets: [],
+    llmConfig: { baseUrl: 'https://llm.example/v1', apiKey: 'test-key', model: 'test-model' },
+    fetchImpl,
+  });
+
+  assert.deepEqual(result.corePoints, [
+    {
+      point: '骨密度下降后骨小梁支撑会变差',
+      description: '骨头外表看起来没有变化，但内部支撑结构会变得更脆弱，所以轻微外力也更容易造成骨折。',
+    },
+  ]);
+});
+
 test('generateArticle fails fast when outline response misses required fields', async () => {
   const fetchImpl = async () => ({
     ok: true,

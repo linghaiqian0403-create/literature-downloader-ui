@@ -52,7 +52,7 @@ function isStructuredCorePoint(item) {
     typeof item === 'object' &&
     !Array.isArray(item) &&
     typeof item.point === 'string' &&
-    typeof item.detail === 'string'
+    (typeof item.detail === 'string' || typeof item.description === 'string')
   );
 }
 
