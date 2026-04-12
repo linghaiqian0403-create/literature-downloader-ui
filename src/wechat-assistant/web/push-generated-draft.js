@@ -3,6 +3,7 @@ const {
   getWechatAccessToken,
   uploadWechatImage,
 } = require('../wechat/wechat-draft-api');
+const path = require('path');
 
 async function pushGeneratedDraft({ config, draft, fetchImpl = fetch }) {
   const accessToken = await getWechatAccessToken(config.wechat, fetchImpl);
@@ -27,7 +28,7 @@ async function resolveThumbMediaId({ config, draft, accessToken, fetchImpl }) {
     return draft.thumbMediaId;
   }
 
-  const filePath = draft.coverImagePath || config.wechat.coverImagePath;
+  const filePath = draft.coverImagePath || config.wechat.coverImagePath || getDefaultCoverImagePath(config);
   if (!filePath) {
     throw new Error('wechat draft push requires thumbMediaId or coverImagePath');
   }
@@ -42,6 +43,14 @@ async function resolveThumbMediaId({ config, draft, accessToken, fetchImpl }) {
   );
 
   return uploadResult.mediaId;
+}
+
+function getDefaultCoverImagePath(config) {
+  if (!config.rootDir) {
+    return null;
+  }
+
+  return path.join(config.rootDir, 'pic', 'OK.jpg');
 }
 
 module.exports = {

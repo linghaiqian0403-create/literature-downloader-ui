@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 const DEFAULT_CONTENT_LINE = 'patient-education';
 
