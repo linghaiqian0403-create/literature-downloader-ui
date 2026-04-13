@@ -249,3 +249,165 @@ test('package.json includes a web api startup script', () => {
   const pkg = JSON.parse(require('fs').readFileSync('/workspaces/platform/package.json', 'utf8'));
   assert.equal(typeof pkg.scripts['web:api'], 'string');
 });
+
+test('App.jsx contains the medical-professional workbench sections', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /微信文章助手/);
+  assert.match(source, /生成预览并确认后推送到草稿箱/);
+  assert.match(source, /第一步：填写主题/);
+  assert.match(source, /第二步：生成预览/);
+  assert.match(source, /第三步：确认推送/);
+  assert.match(source, /当前草稿预览/);
+});
+
+test('App.jsx contains explicit success and error presentation markers', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /预览生成成功/);
+  assert.match(source, /推送成功/);
+  assert.match(source, /mediaId/);
+  assert.match(source, /error/);
+});
+
+test('App.jsx contains a dedicated draft preview section and mediaId success card copy', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /当前草稿预览/);
+  assert.match(source, /摘要/);
+  assert.match(source, /推送结果/);
+  assert.match(source, /已成功推送到微信公众号草稿箱/);
+});
+
+test('App.jsx contains the editorial preview structure markers', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /稿件预览/);
+  assert.match(source, /当前草稿预览/);
+  assert.match(source, /导语摘要/);
+  assert.match(source, /正文内容/);
+});
+
+test('App.jsx contains the approved preview hierarchy markers', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /稿件预览/);
+  assert.match(source, /当前草稿预览/);
+  assert.match(source, /文章标题/);
+  assert.match(source, /导语摘要/);
+});
+
+test('App.jsx contains a professional empty state prompt for preview generation', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /生成预览后，这里会显示标题、导语摘要和正文内容/);
+});
+
+test('App.jsx contains the operations console heading and three numbered workflow steps', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /内容生成流程/);
+  assert.match(source, /从主题到草稿箱的三步流程/);
+  assert.match(source, /1\s*填写主题/);
+  assert.match(source, /2\s*生成预览/);
+  assert.match(source, /3\s*确认推送/);
+});
+
+test('App.jsx contains helper guidance and a stronger primary preview CTA label', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /建议直接输入患者会搜索的问题/);
+  assert.match(source, /生成标题、摘要与正文预览/);
+  assert.match(source, /确认右侧内容无误后再推送/);
+  assert.match(source, /请先输入主题并点击生成预览/);
+});
+
+test('App.jsx explains the intended use of patient-education and doctor-brand', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /patient-education 适合患者科普/);
+  assert.match(source, /doctor-brand 适合医生个人品牌内容/);
+});
+
+test('App.jsx contains editorial review guidance copy before push', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /请在推送前检查标题、摘要和正文排版/);
+  assert.match(source, /稿件已生成，可按刊物视角检查版式层级与阅读节奏/);
+});
+
+test('App.jsx contains the refined lead-review guidance copy', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /先看标题层级，再检查导语与正文的阅读节奏/);
+  assert.match(source, /适合按刊物首屏的阅读顺序完成最后确认/);
+});
+
+test('App.jsx uses the editorial article class for the preview body', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /medical-article--editorial/);
+});
+
+test('App.jsx uses the editorial lead class for the preview summary block', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /editorial-lead/);
+});
+
+test('App.jsx contains the editorial empty-state prompt', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /生成预览后，这里会显示标题、导语摘要和正文内容，便于你检查导语与正文的阅读节奏。/);
+});
+
+test('App.jsx contains the final editorial reading transition wording', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /导语与正文的阅读节奏/);
+});
+
+test('App.jsx contains the refined system feedback labels', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /系统状态/);
+  assert.match(source, /执行结果/);
+  assert.match(source, /下一步建议/);
+});
+
+test('App.jsx keeps the neutral and success next-step suggestions consistent', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /下一步建议：输入主题后点击生成预览。/);
+  assert.match(source, /下一步建议：请检查右侧内容后再决定是否推送。/);
+});
+
+test('App.jsx distinguishes preview success guidance from push success guidance', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /status === '预览生成成功'/);
+  assert.match(source, /status === '推送成功'/);
+  assert.match(source, /下一步建议：请在公众号后台继续排版或安排发布。/);
+});
+
+test('App.jsx contains the refined CTA helper-state wording', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /生成完成后将自动刷新右侧稿件预览/);
+  assert.match(source, /预览确认后再执行推送操作/);
+});
+
+test('App.jsx uses the unified card system for 系统状态 and 执行结果', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /系统状态/);
+  assert.match(source, /执行结果/);
+  assert.match(source, /system-card/);
+  assert.match(source, /下一步建议：请检查右侧内容后再决定是否推送。/);
+});
+
+test('App.jsx clears stale push results before a new push attempt starts', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
+
+  assert.match(source, /async function handlePush\(\)[\s\S]*setError\(''\);[\s\S]*setPushResult\(null\);[\s\S]*setStatus\('正在推送到草稿箱\.\.\.'\);/);
+});
