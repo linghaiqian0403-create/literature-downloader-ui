@@ -33,6 +33,7 @@ Do not use this skill for one-off writing requests or for non-content agents.
 6. Add publish or export adapters
 7. Add UI only after the core loop works
 8. Verify with real runs
+9. Close out with usage and handoff documentation
 
 ## Required Outputs
 
@@ -43,6 +44,7 @@ Do not use this skill for one-off writing requests or for non-content agents.
 - preview/review path
 - publish/export adapter design
 - real verification steps
+- closeout notes covering usage, boundaries, task format, verification, and run notes
 
 ## Principles
 
