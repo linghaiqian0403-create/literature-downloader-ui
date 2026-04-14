@@ -17,6 +17,12 @@ Build content assistants artifact-first, schema-first, and verification-first. T
 
 Do not use this skill for one-off writing requests or for non-content agents.
 
+## Non-Goals
+
+- Do not treat this as a general-purpose agent build guide
+- Do not assume one stack, model provider, UI, or channel
+- Do not require real publishing if export or preview is enough for the current stage
+
 ## Core Workflow
 
 1. Define the artifact contract
@@ -37,6 +43,16 @@ Do not use this skill for one-off writing requests or for non-content agents.
 - preview/review path
 - publish/export adapter design
 - real verification steps
+
+## Principles
+
+- artifact first
+- schema before prompt
+- sources are a subsystem
+- preview before push
+- publish as adapter
+- real verification over mock confidence
+- UI is not the MVP
 
 ## Guardrails
 
