@@ -63,6 +63,7 @@ async function runTask({ config, task, assets, logger, fetchImpl = fetch }) {
   });
   const pushResult = await createWechatDraft(
     {
+      config: config.wechat,
       accessToken,
       title: draft.recommendedTitle,
       author: config.wechat.defaultAuthor,
@@ -101,6 +102,7 @@ async function resolveThumbMediaId({ task, config, accessToken, fetchImpl }) {
 
   const uploadResult = await uploadWechatImage(
     {
+      config: config.wechat,
       accessToken,
       filePath,
       type: 'image',
