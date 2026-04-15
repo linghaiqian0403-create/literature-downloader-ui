@@ -368,6 +368,12 @@ test('package.json includes a web api startup script', () => {
   assert.equal(typeof pkg.scripts['web:api'], 'string');
 });
 
+test('.env.example documents the optional wechat api proxy base url', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/.worktrees/wechat-proxy-troubleshooting/.env.example', 'utf8');
+
+  assert.match(source, /^WECHAT_API_BASE_URL=$/m);
+});
+
 test('App.jsx contains the medical-professional workbench sections', () => {
   const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
 
