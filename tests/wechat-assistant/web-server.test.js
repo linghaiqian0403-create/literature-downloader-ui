@@ -371,6 +371,7 @@ test('package.json includes a web api startup script', () => {
 test('.env.example documents the optional wechat api proxy base url', () => {
   const source = require('fs').readFileSync('/workspaces/platform/.worktrees/wechat-proxy-troubleshooting/.env.example', 'utf8');
 
+  assert.match(source, /^# Optional: set for a WeChat API proxy base URL$/m);
   assert.match(source, /^WECHAT_API_BASE_URL=$/m);
 });
 
