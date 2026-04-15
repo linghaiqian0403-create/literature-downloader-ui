@@ -375,6 +375,17 @@ test('.env.example documents the optional wechat api proxy base url', () => {
   assert.match(source, /^WECHAT_API_BASE_URL=$/m);
 });
 
+test('wechat troubleshooting doc covers 40164 and direct-vs-proxy guidance', () => {
+  const source = require('fs').readFileSync('/workspaces/platform/.worktrees/wechat-proxy-troubleshooting/docs/wechat-assistant-troubleshooting.md', 'utf8');
+
+  assert.match(source, /40164/);
+  assert.match(source, /WECHAT_API_BASE_URL/);
+  assert.match(source, /PowerShell/);
+  assert.match(source, /直连模式/);
+  assert.match(source, /代理模式/);
+  assert.match(source, /Security note/);
+});
+
 test('App.jsx contains the medical-professional workbench sections', () => {
   const source = require('fs').readFileSync('/workspaces/platform/web/src/App.jsx', 'utf8');
 
