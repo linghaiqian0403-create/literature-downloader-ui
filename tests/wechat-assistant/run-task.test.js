@@ -340,6 +340,93 @@ test('runTask routes pipeline wechat push calls through custom api base url', as
   assert.equal(calls.some((entry) => entry.url.includes('.com//cgi-bin/')), false);
 });
 
+test('runTask uses direct wechat endpoints by default when api base url is unset', async () => {
+  const rootDir = await makeTempDir();
+  const coverImagePath = path.join(rootDir, 'cover.jpg');
+  await fs.writeFile(coverImagePath, 'fake image bytes');
+
+  const config = await makeConfig(rootDir, {
+    wechat: {
+      autoPushDraft: false,
+      coverImagePath,
+    },
+  });
+  const logger = makeLogger();
+  const calls = [];
+  const task = {
+    id: 'task-direct-push',
+    topic: '术后多久下地',
+    contentLine: 'patient-education',
+    sourceMode: 'hybrid',
+    audience: '患者',
+    goal: 'push-to-wechat-draft',
+    style: 'clear-reassuring',
+    wordCountRange: '1200-1800',
+    reviewMode: 'outline-first',
+    autoPushToWechatDraft: true,
+    status: 'pending',
+    createdAt: '2026-04-08T00:00:00.000Z',
+  };
+
+  const result = await runTask({
+    config,
+    task,
+    assets: [{ title: '康复资料', reusableSnippets: ['循序渐进活动'] }],
+    logger,
+    fetchImpl: makeFetchQueue(
+      [
+        {
+          json: {
+            output_text: JSON.stringify({
+              titleOptions: ['术后多久能下地'],
+              recommendedTitle: '术后多久能下地',
+              outline: ['先看恢复目标', '再看活动安排'],
+              hook: '别急着和别人比恢复速度。',
+              corePoints: ['看手术方式', '看医生评估'],
+              cta: '按医生安排复查',
+            }),
+          },
+        },
+        {
+          json: {
+            output_text: JSON.stringify({
+              summary: '术后活动摘要',
+              coverSubtitle: '恢复节奏参考',
+              bodyMarkdown: '# 术后多久能下地\n\n先听医生安排，再逐步活动。',
+            }),
+          },
+        },
+        {
+          json: {
+            access_token: 'wechat-token',
+            expires_in: 7200,
+          },
+        },
+        {
+          json: {
+            media_id: 'uploaded-thumb-id',
+          },
+        },
+        {
+          json: {
+            media_id: 'draft-media-id',
+          },
+        },
+      ],
+      calls
+    ),
+  });
+
+  assert.equal(result.status, 'pushed');
+  assert.equal(calls[2].url.startsWith('https://api.weixin.qq.com/cgi-bin/token?'), true);
+  assert.equal(
+    calls[3].url.startsWith('https://api.weixin.qq.com/cgi-bin/material/add_material?'),
+    true
+  );
+  assert.equal(calls[4].url.startsWith('https://api.weixin.qq.com/cgi-bin/draft/add?'), true);
+  assert.equal(calls.some((entry) => entry.url.includes('.com//cgi-bin/')), false);
+});
+
 test('runTask approves drafts without push when task autoPushToWechatDraft is false', async () => {
   const rootDir = await makeTempDir();
   const config = await makeConfig(rootDir, {
