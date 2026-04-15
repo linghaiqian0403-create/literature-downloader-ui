@@ -178,6 +178,124 @@ test('pushGeneratedDraft falls back to the default project cover image when no c
   assert.equal(payload.articles[0].thumb_media_id, 'fallback-thumb-id');
 });
 
+test('pushGeneratedDraft routes token, media, and draft calls through custom wechat api base url', async () => {
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'wechat-assistant-proxy-'));
+  const tokenCacheFile = path.join(rootDir, 'wechat-token.json');
+  const coverImagePath = path.join(rootDir, 'cover.jpg');
+  const calls = [];
+
+  await fs.writeFile(coverImagePath, 'fake image bytes');
+
+  await pushGeneratedDraft({
+    config: {
+      wechat: {
+        appId: 'app-id',
+        appSecret: 'app-secret',
+        apiBaseUrl: 'https://wechat-proxy.example.com',
+        defaultAuthor: '公众号助手',
+        tokenCacheFile,
+        coverImagePath,
+      },
+    },
+    draft: {
+      recommendedTitle: '标题',
+      summary: '摘要',
+      bodyHtml: '<p>正文</p>',
+    },
+    fetchImpl: async (url, options = {}) => {
+      calls.push({ url, options });
+
+      if (url.includes('/cgi-bin/token?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ access_token: 'wechat-token', expires_in: 7200 }),
+        };
+      }
+
+      if (url.includes('/cgi-bin/material/add_material?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ media_id: 'uploaded-thumb-id' }),
+        };
+      }
+
+      if (url.includes('/cgi-bin/draft/add?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ media_id: 'draft-media-id' }),
+        };
+      }
+
+      throw new Error(`unexpected fetch call: ${url}`);
+    },
+  });
+
+  assert.equal(calls[0].url.startsWith('https://wechat-proxy.example.com/cgi-bin/token?'), true);
+  assert.equal(calls[1].url.startsWith('https://wechat-proxy.example.com/cgi-bin/material/add_material?'), true);
+  assert.equal(calls[2].url.startsWith('https://wechat-proxy.example.com/cgi-bin/draft/add?'), true);
+});
+
+test('pushGeneratedDraft normalizes trailing slash in custom wechat api base url', async () => {
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'wechat-assistant-proxy-slash-'));
+  const tokenCacheFile = path.join(rootDir, 'wechat-token.json');
+  const coverImagePath = path.join(rootDir, 'cover.jpg');
+  const calls = [];
+
+  await fs.writeFile(coverImagePath, 'fake image bytes');
+
+  await pushGeneratedDraft({
+    config: {
+      wechat: {
+        appId: 'app-id',
+        appSecret: 'app-secret',
+        apiBaseUrl: 'https://wechat-proxy.example.com/',
+        defaultAuthor: '公众号助手',
+        tokenCacheFile,
+        coverImagePath,
+      },
+    },
+    draft: {
+      recommendedTitle: '标题',
+      summary: '摘要',
+      bodyHtml: '<p>正文</p>',
+    },
+    fetchImpl: async (url, options = {}) => {
+      calls.push({ url, options });
+
+      if (url.includes('/cgi-bin/token?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ access_token: 'wechat-token', expires_in: 7200 }),
+        };
+      }
+
+      if (url.includes('/cgi-bin/material/add_material?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ media_id: 'uploaded-thumb-id' }),
+        };
+      }
+
+      if (url.includes('/cgi-bin/draft/add?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ media_id: 'draft-media-id' }),
+        };
+      }
+
+      throw new Error(`unexpected fetch call: ${url}`);
+    },
+  });
+
+  assert.equal(calls.some((entry) => entry.url.includes('.com//cgi-bin/')), false);
+});
+
 test('POST /api/articles/preview returns generated draft payload', async () => {
   const server = createServer({
     previewArticle: async () => ({

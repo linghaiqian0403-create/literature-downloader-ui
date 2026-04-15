@@ -9,6 +9,7 @@ async function pushGeneratedDraft({ config, draft, fetchImpl = fetch }) {
   const accessToken = await getWechatAccessToken(config.wechat, fetchImpl);
   const thumbMediaId = await resolveThumbMediaId({ config, draft, accessToken, fetchImpl });
   const pushResult = await createWechatDraft({
+    config: config.wechat,
     accessToken,
     title: draft.recommendedTitle,
     author: config.wechat.defaultAuthor,
@@ -35,6 +36,7 @@ async function resolveThumbMediaId({ config, draft, accessToken, fetchImpl }) {
 
   const uploadResult = await uploadWechatImage(
     {
+      config: config.wechat,
       accessToken,
       filePath,
       type: 'image',

@@ -6,6 +6,21 @@ const {
 const fs = require('fs/promises');
 const path = require('path');
 
+function normalizeWechatApiBaseUrl(value) {
+  return (value || 'https://api.weixin.qq.com').replace(/\/+$/, '');
+}
+
+function buildWechatApiUrl(config, pathname, searchParams) {
+  const baseUrl = normalizeWechatApiBaseUrl(config && config.apiBaseUrl);
+  const url = new URL(`${baseUrl}${pathname}`);
+
+  for (const [key, value] of Object.entries(searchParams)) {
+    url.searchParams.set(key, value);
+  }
+
+  return url.toString();
+}
+
 async function uploadWechatImage(input, fetchImpl = fetch) {
   const buffer = await fs.readFile(input.filePath);
   const form = new FormData();
@@ -17,7 +32,10 @@ async function uploadWechatImage(input, fetchImpl = fetch) {
 
   const type = input.type || 'image';
   const response = await fetchImpl(
-    `https://api.weixin.qq.com/cgi-bin/material/add_material?access_token=${input.accessToken}&type=${type}`,
+    buildWechatApiUrl(input.config, '/cgi-bin/material/add_material', {
+      access_token: input.accessToken,
+      type,
+    }),
     {
       method: 'POST',
       body: form,
@@ -42,7 +60,9 @@ async function uploadWechatImage(input, fetchImpl = fetch) {
 
 async function createWechatDraft(input, fetchImpl = fetch) {
   const response = await fetchImpl(
-    `https://api.weixin.qq.com/cgi-bin/draft/add?access_token=${input.accessToken}`,
+    buildWechatApiUrl(input.config, '/cgi-bin/draft/add', {
+      access_token: input.accessToken,
+    }),
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -121,7 +141,11 @@ async function getWechatAccessToken(config, fetchImpl = fetch) {
   }
 
   const response = await fetchImpl(
-    `https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=${config.appId}&secret=${config.appSecret}`
+    buildWechatApiUrl(config, '/cgi-bin/token', {
+      grant_type: 'client_credential',
+      appid: config.appId,
+      secret: config.appSecret,
+    })
   );
 
   if (!response.ok) {
