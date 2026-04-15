@@ -42,6 +42,8 @@ Optional IPv6 check:
 
 If it still fails, verify whether the request actually comes from Docker, WSL, or another host, and confirm the network path did not change during debugging.
 
+If it still fails after that, compare the live egress IP seen by the running process with the IP currently whitelisted in WeChat, then retry from the same runtime that will handle production pushes.
+
 ## Direct mode vs proxy mode
 
 ### 直连模式
@@ -56,6 +58,12 @@ Notes:
 
 - Having a cloud Nginx server is not enough by itself.
 - If requests still go straight to `api.weixin.qq.com`, the deployment is still in direct mode.
+
+## Longer-term stability
+
+- Keep one documented owner for the WeChat `IP 白名单` and update it whenever the deployment host changes.
+- Prefer a stable egress path for production pushes so the outbound IPv4 does not drift between restarts or host moves.
+- Re-check `WECHAT_API_BASE_URL` and the actual request path after infra changes, proxy changes, or container moves.
 
 ## Security note
 

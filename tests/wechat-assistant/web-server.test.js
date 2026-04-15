@@ -8,6 +8,8 @@ const { createWebTask } = require('../../src/wechat-assistant/web/create-web-tas
 const { pushGeneratedDraft } = require('../../src/wechat-assistant/web/push-generated-draft');
 const { createServer } = require('../../src/wechat-assistant/web/server');
 
+const repoRoot = path.resolve(__dirname, '../..');
+
 async function requestJson(server, route, body) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 
@@ -369,20 +371,22 @@ test('package.json includes a web api startup script', () => {
 });
 
 test('.env.example documents the optional wechat api proxy base url', () => {
-  const source = require('fs').readFileSync('/workspaces/platform/.worktrees/wechat-proxy-troubleshooting/.env.example', 'utf8');
+  const source = require('fs').readFileSync(path.join(repoRoot, '.env.example'), 'utf8');
 
   assert.match(source, /^# Optional: set for a WeChat API proxy base URL$/m);
   assert.match(source, /^WECHAT_API_BASE_URL=$/m);
 });
 
 test('wechat troubleshooting doc covers 40164 and direct-vs-proxy guidance', () => {
-  const source = require('fs').readFileSync('/workspaces/platform/.worktrees/wechat-proxy-troubleshooting/docs/wechat-assistant-troubleshooting.md', 'utf8');
+  const source = require('fs').readFileSync(path.join(repoRoot, 'docs/wechat-assistant-troubleshooting.md'), 'utf8');
 
   assert.match(source, /40164/);
   assert.match(source, /WECHAT_API_BASE_URL/);
   assert.match(source, /IPv4/);
   assert.match(source, /直连模式/);
   assert.match(source, /代理模式/);
+  assert.match(source, /If it still fails/i);
+  assert.match(source, /longer-term/i);
 });
 
 test('App.jsx contains the medical-professional workbench sections', () => {
