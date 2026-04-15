@@ -74,6 +74,28 @@ function makeFetchQueue(responses, calls) {
   };
 }
 
+test('loadConfig exposes default and custom wechat api base url values', async () => {
+  const { loadConfig } = require('../../src/wechat-assistant/config');
+
+  const previous = process.env.WECHAT_API_BASE_URL;
+
+  try {
+    delete process.env.WECHAT_API_BASE_URL;
+    const defaultConfig = loadConfig('/tmp/project');
+    assert.equal(defaultConfig.wechat.apiBaseUrl, 'https://api.weixin.qq.com');
+
+    process.env.WECHAT_API_BASE_URL = 'https://proxy.example.com';
+    const customConfig = loadConfig('/tmp/project');
+    assert.equal(customConfig.wechat.apiBaseUrl, 'https://proxy.example.com');
+  } finally {
+    if (previous === undefined) {
+      delete process.env.WECHAT_API_BASE_URL;
+    } else {
+      process.env.WECHAT_API_BASE_URL = previous;
+    }
+  }
+});
+
 test('runTask blocks risky drafts and saves blocked output without pushing to wechat', async () => {
   const rootDir = await makeTempDir();
   const config = await makeConfig(rootDir);

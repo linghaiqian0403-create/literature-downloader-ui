@@ -20,6 +20,7 @@ function loadConfig(rootDir = process.cwd()) {
     wechat: {
       appId: process.env.WECHAT_APP_ID,
       appSecret: process.env.WECHAT_APP_SECRET,
+      apiBaseUrl: process.env.WECHAT_API_BASE_URL || 'https://api.weixin.qq.com',
       defaultAuthor: process.env.WECHAT_DEFAULT_AUTHOR || '公众号助手',
       coverImagePath: process.env.WECHAT_COVER_IMAGE_PATH || null,
       tokenCacheFile: path.join(
