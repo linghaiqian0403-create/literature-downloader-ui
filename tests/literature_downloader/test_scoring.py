@@ -39,3 +39,15 @@ def test_deduplicate_candidates_does_not_collapse_blank_title_fallbacks():
     result = deduplicate_candidates(candidates)
 
     assert len(result) == 2
+
+
+def test_deduplicate_candidates_keeps_distinct_doi_records_with_same_title():
+    candidates = [
+        CandidateRecord(source="pmc", title="Shared Title", doi="10.1/a", pmcid="PMC1", pmid="1"),
+        CandidateRecord(source="openalex", title="Shared Title", doi="10.1/b", pmcid="", pmid=""),
+    ]
+
+    result = deduplicate_candidates(candidates)
+
+    assert len(result) == 2
+    assert [candidate.doi for candidate in result] == ["10.1/a", "10.1/b"]

@@ -9,6 +9,8 @@ def candidate_identities(candidate: CandidateRecord) -> list[tuple[str, str]]:
         identities.append(("pmcid", candidate.pmcid.lower()))
     if candidate.pmid:
         identities.append(("pmid", candidate.pmid.lower()))
+    if identities:
+        return identities
     normalized_title = " ".join(candidate.title.lower().split())
     if normalized_title:
         identities.append(("title", normalized_title))
