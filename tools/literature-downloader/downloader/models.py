@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from dataclasses import asdict
 from enum import Enum
 from pathlib import Path
 
@@ -26,6 +27,9 @@ class CandidateRecord:
     matched_queries: list[str] = field(default_factory=list)
     relevance_score: float = 0.0
 
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
 
 @dataclass(slots=True)
 class ProbeRecord:
@@ -41,3 +45,9 @@ class ProbeRecord:
     validation_passed: bool
     validation_reason: str
     saved_path: Path | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        payload = asdict(self)
+        payload["access_type"] = self.access_type.value
+        payload["saved_path"] = None if self.saved_path is None else str(self.saved_path)
+        return payload

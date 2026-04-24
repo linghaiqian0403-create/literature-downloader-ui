@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from downloader.models import AccessType, CandidateRecord, ProbeRecord
@@ -38,3 +39,35 @@ def test_candidate_and_probe_models_capture_required_fields():
     assert probe.validation_passed is True
     assert probe.body_char_count == 4200
     assert candidate.matched_queries == ["example[tiab]"]
+
+
+def test_probe_record_to_dict_is_json_safe():
+    candidate = CandidateRecord(
+        source="pmc",
+        title="Example paper",
+        authors=["A Author"],
+        pmcid="PMC123",
+        matched_queries=["example[tiab]"],
+    )
+
+    probe = ProbeRecord(
+        candidate=candidate,
+        access_type=AccessType.FULLTEXT_MARKDOWN,
+        probe_result="xml_body_detected",
+        http_status=200,
+        content_type="application/xml",
+        detected_format="pmc_xml",
+        body_char_count=4200,
+        section_count=4,
+        reference_count=12,
+        validation_passed=True,
+        validation_reason="full body with multiple sections",
+        saved_path=Path("fulltext_markdown/PMC123_example.md"),
+    )
+
+    payload = probe.to_dict()
+
+    assert payload["access_type"] == "fulltext_markdown"
+    assert payload["saved_path"] == "fulltext_markdown/PMC123_example.md"
+    assert payload["candidate"]["pmcid"] == "PMC123"
+    assert json.loads(json.dumps(payload))["probe_result"] == "xml_body_detected"
