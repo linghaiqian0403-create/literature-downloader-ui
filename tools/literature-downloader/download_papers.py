@@ -1,3 +1,11 @@
+"""CLI entrypoint for the literature downloader pipeline.
+
+The canonical implementation runs a `search -> probe -> fetch -> package`
+workflow and writes topic results into the workspace using the validated
+output classes `fulltext_pdf`, `fulltext_markdown`, `abstract_only`, and
+`unreadable`.
+"""
+
 import argparse
 from pathlib import Path
 
