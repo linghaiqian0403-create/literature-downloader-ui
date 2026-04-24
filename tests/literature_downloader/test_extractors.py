@@ -39,3 +39,38 @@ def test_extract_pmc_markdown_rejects_weak_body_without_references():
     result = extract_pmc_markdown(xml_text, "PMC125")
 
     assert result is None
+
+
+def test_extract_pmc_markdown_handles_nested_sections():
+    paragraph = "Nested structured text " * 40
+    xml_text = f"""
+    <article>
+      <body>
+        <sec>
+          <title>Results</title>
+          <p>{paragraph}</p>
+          <sec>
+            <title>Subgroup analysis</title>
+            <p>{paragraph}</p>
+          </sec>
+        </sec>
+        <sec>
+          <title>Discussion</title>
+          <p>{paragraph}</p>
+        </sec>
+      </body>
+      <back>
+        <ref-list>
+          <ref id="R1"><mixed-citation>Reference one.</mixed-citation></ref>
+        </ref-list>
+      </back>
+    </article>
+    """
+
+    result = extract_pmc_markdown(xml_text, "PMC126")
+
+    assert result is not None
+    assert result.section_count >= 3
+    assert "## Results" in result.markdown
+    assert "## Subgroup analysis" in result.markdown
+    assert "## Discussion" in result.markdown

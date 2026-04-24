@@ -96,3 +96,16 @@ def test_classify_pdf_bytes_rejects_large_fake_pdf_garbage():
     probe = classify_pdf_bytes(payload)
 
     assert probe.access_type is AccessType.UNREADABLE
+
+
+def test_classify_pdf_bytes_rejects_marker_only_pseudo_pdf():
+    payload = (
+        b"%PDF-1.7\n"
+        + b"1 0 obj\n"
+        + (b"padding" * 2000)
+        + b"\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF"
+    )
+
+    probe = classify_pdf_bytes(payload)
+
+    assert probe.access_type is AccessType.UNREADABLE
