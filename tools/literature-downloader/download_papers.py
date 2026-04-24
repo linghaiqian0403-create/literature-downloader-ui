@@ -4,10 +4,17 @@ from pathlib import Path
 from downloader.pipeline import resolve_output_root, run_pipeline
 
 
+def parse_limit(value: str) -> int:
+    limit = int(value)
+    if limit < 0:
+        raise argparse.ArgumentTypeError("limit must be >= 0")
+    return limit
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the literature downloader pipeline")
     parser.add_argument("topic", help="Topic to search for")
-    parser.add_argument("-n", "--limit", type=int, default=10, help="Maximum candidates to process")
+    parser.add_argument("-n", "--limit", type=parse_limit, default=10, help="Maximum candidates to process")
     parser.add_argument(
         "--output-dir",
         type=Path,

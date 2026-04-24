@@ -1,4 +1,5 @@
 import json
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -158,3 +159,21 @@ def test_resolve_output_root_uses_workspace_root_for_worktree_script():
 def test_run_pipeline_rejects_negative_limit(tmp_path):
     with pytest.raises(ValueError, match="limit"):
         run_pipeline("osteoporosis treatment", -1, tmp_path)
+
+
+def test_cli_rejects_negative_limit_without_traceback(capsys):
+    module_path = Path(
+        "/workspaces/platform/.worktrees/literature-downloader-redesign/tools/literature-downloader/download_papers.py"
+    )
+    spec = importlib.util.spec_from_file_location("download_papers_cli", module_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec is not None
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    with pytest.raises(SystemExit) as exc_info:
+        module.build_parser().parse_args(["osteoporosis treatment", "-n", "-1"])
+
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 2
+    assert "limit must be >= 0" in captured.err
