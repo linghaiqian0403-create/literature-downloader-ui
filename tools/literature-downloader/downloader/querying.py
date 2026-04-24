@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 
 
 DEFAULT_INTENT_TERMS = ["treatment", "therapy", "review", "guideline"]
+PMC_INTENT_TERMS = ["therapy", "review"]
+ARXIV_INTENT_TERMS = ["therapy"]
 
 
 @dataclass(slots=True)
@@ -15,12 +17,25 @@ class QueryPlan:
 
 def build_query_plan(topic: str) -> QueryPlan:
     normalized = " ".join(topic.split())
-    topic_variants = [normalized]
-    intent_variants = [f"{normalized} {term}" for term in DEFAULT_INTENT_TERMS]
-    pmc_queries = [f"{normalized}[tiab]"] + [
-        f"{normalized}[tiab] AND {term}[tiab]" for term in DEFAULT_INTENT_TERMS[:3]
+    if not normalized:
+        raise ValueError("topic must not be blank")
+
+    topic_terms = {term.lower() for term in normalized.split()}
+    available_intent_terms = [
+        term for term in DEFAULT_INTENT_TERMS if term.lower() not in topic_terms
     ]
-    arxiv_queries = [normalized] + intent_variants[:2]
+    topic_variants = [normalized]
+    intent_variants = [f"{normalized} {term}" for term in available_intent_terms]
+    pmc_queries = [f"{normalized}[tiab]"] + [
+        f"{normalized}[tiab] AND {term}[tiab]"
+        for term in PMC_INTENT_TERMS
+        if term in available_intent_terms
+    ]
+    arxiv_queries = [normalized] + [
+        f"{normalized} {term}"
+        for term in ARXIV_INTENT_TERMS
+        if term in available_intent_terms
+    ]
     return QueryPlan(
         raw_query=normalized,
         topic_variants=topic_variants,
