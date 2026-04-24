@@ -77,6 +77,9 @@ def run_pipeline(
     probe_candidate: ProbeCandidate | None = None,
     fetch_payload: FetchPayload | None = None,
 ) -> PipelineResult:
+    if limit < 0:
+        raise ValueError("limit must be >= 0")
+
     query_plan = build_query_plan(topic)
     topic_slug = _slugify_topic(query_plan.raw_query)
     topic_dir = base_dir / topic_slug

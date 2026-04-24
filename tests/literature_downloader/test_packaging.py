@@ -6,7 +6,7 @@ import pytest
 from downloader.models import AccessType, CandidateRecord, ProbeRecord
 from downloader.fetchers import save_fetched_artifact
 from downloader.packaging import package_results
-from downloader.pipeline import resolve_output_root, summarize_records
+from downloader.pipeline import resolve_output_root, run_pipeline, summarize_records
 
 
 def test_package_results_creates_classified_directories_and_manifest(tmp_path):
@@ -153,3 +153,8 @@ def test_resolve_output_root_uses_workspace_root_for_worktree_script():
     output_root = resolve_output_root(script_path)
 
     assert output_root == Path("/workspaces/platform")
+
+
+def test_run_pipeline_rejects_negative_limit(tmp_path):
+    with pytest.raises(ValueError, match="limit"):
+        run_pipeline("osteoporosis treatment", -1, tmp_path)
