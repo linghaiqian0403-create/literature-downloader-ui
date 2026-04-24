@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from downloader.pipeline import run_pipeline
+from downloader.pipeline import resolve_output_root, run_pipeline
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -11,7 +11,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path(__file__).resolve().parents[2],
+        default=resolve_output_root(Path(__file__)),
         help="Directory where topic results are written",
     )
     return parser

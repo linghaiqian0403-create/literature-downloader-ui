@@ -6,7 +6,7 @@ import pytest
 from downloader.models import AccessType, CandidateRecord, ProbeRecord
 from downloader.fetchers import save_fetched_artifact
 from downloader.packaging import package_results
-from downloader.pipeline import summarize_records
+from downloader.pipeline import resolve_output_root, summarize_records
 
 
 def test_package_results_creates_classified_directories_and_manifest(tmp_path):
@@ -143,3 +143,13 @@ def test_summarize_records_reports_classes_separately():
     assert summary["fulltext_markdown"] == 1
     assert summary["abstract_only"] == 1
     assert summary["success_total"] == 1
+
+
+def test_resolve_output_root_uses_workspace_root_for_worktree_script():
+    script_path = Path(
+        "/workspaces/platform/.worktrees/literature-downloader-redesign/tools/literature-downloader/download_papers.py"
+    )
+
+    output_root = resolve_output_root(script_path)
+
+    assert output_root == Path("/workspaces/platform")

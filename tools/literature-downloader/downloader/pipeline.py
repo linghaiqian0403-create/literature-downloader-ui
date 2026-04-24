@@ -33,6 +33,14 @@ def _slugify_topic(value: str) -> str:
     return slug or "literature_results"
 
 
+def resolve_output_root(script_path: Path) -> Path:
+    resolved = script_path.resolve()
+    for parent in resolved.parents:
+        if parent.name == ".worktrees":
+            return parent.parent
+    return resolved.parents[2]
+
+
 def default_search_candidates(query_plan: QueryPlan, limit: int) -> list[CandidateRecord]:
     del query_plan, limit
     return []
