@@ -1,4 +1,5 @@
 from downloader.models import CandidateRecord
+from downloader.scoring import score_candidates
 from downloader.search_sources import deduplicate_candidates
 
 
@@ -51,3 +52,15 @@ def test_deduplicate_candidates_keeps_distinct_doi_records_with_same_title():
 
     assert len(result) == 2
     assert [candidate.doi for candidate in result] == ["10.1/a", "10.1/b"]
+
+
+def test_score_candidates_prefers_title_hits_over_abstract_hits():
+    candidates = [
+        CandidateRecord(source="pmc", title="Perioperative osteoporosis treatment guide", abstract="", year="2024"),
+        CandidateRecord(source="pmc", title="General bone article", abstract="Discusses perioperative osteoporosis treatment in detail", year="2024"),
+    ]
+
+    ranked = score_candidates(candidates, topic="perioperative osteoporosis treatment")
+
+    assert ranked[0].title == "Perioperative osteoporosis treatment guide"
+    assert ranked[0].relevance_score > ranked[1].relevance_score
