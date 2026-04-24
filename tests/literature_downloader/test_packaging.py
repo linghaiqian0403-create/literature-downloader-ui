@@ -6,6 +6,7 @@ import pytest
 from downloader.models import AccessType, CandidateRecord, ProbeRecord
 from downloader.fetchers import save_fetched_artifact
 from downloader.packaging import package_results
+from downloader.pipeline import summarize_records
 
 
 def test_package_results_creates_classified_directories_and_manifest(tmp_path):
@@ -128,3 +129,17 @@ def test_package_results_includes_serializer_fields_in_manifest(tmp_path):
 
     manifest = json.loads((tmp_path / "example-topic" / "manifest.json").read_text())
     assert manifest[0]["saved_path"] == str(record.saved_path)
+
+
+def test_summarize_records_reports_classes_separately():
+    candidate = CandidateRecord(source="pmc", title="Example")
+    records = [
+        ProbeRecord(candidate, AccessType.FULLTEXT_MARKDOWN, "ok", 200, "application/xml", "pmc_xml", 2000, 3, 5, True, "full body"),
+        ProbeRecord(candidate, AccessType.ABSTRACT_ONLY, "abstract_only", 200, "application/xml", "pmc_xml", 200, 0, 0, False, "no body"),
+    ]
+
+    summary = summarize_records(records)
+
+    assert summary["fulltext_markdown"] == 1
+    assert summary["abstract_only"] == 1
+    assert summary["success_total"] == 1
