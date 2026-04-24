@@ -3,8 +3,8 @@ from pathlib import Path
 
 
 INSTALLED_SKILL_DIR = Path("/root/.claude/skills/literature-downloader")
-WORKTREE_ROOT = Path("/workspaces/platform/.worktrees/literature-downloader-redesign")
-WORKTREE_ENTRYPOINT = WORKTREE_ROOT / "tools/literature-downloader/download_papers.py"
+CHECKOUT_ROOT = Path(__file__).resolve().parents[2]
+CHECKOUT_ENTRYPOINT = CHECKOUT_ROOT / "tools/literature-downloader/download_papers.py"
 WRAPPER_PATH = INSTALLED_SKILL_DIR / "scripts" / "download_papers.py"
 
 
@@ -17,6 +17,18 @@ def load_wrapper_module():
     return module
 
 
+def test_installed_skill_sync_test_is_path_agnostic():
+    source_text = Path(__file__).read_text()
+    forbidden_path_fragment = "/".join([
+        "workspaces",
+        "platform",
+        ".worktrees",
+        "literature-downloader-redesign",
+    ])
+
+    assert forbidden_path_fragment not in source_text
+
+
 def test_installed_wrapper_targets_stable_workspace_entrypoint_first():
     wrapper_text = WRAPPER_PATH.read_text()
 
@@ -26,7 +38,7 @@ def test_installed_wrapper_targets_stable_workspace_entrypoint_first():
 def test_installed_wrapper_resolves_canonical_script_from_current_checkout():
     wrapper = load_wrapper_module()
 
-    assert wrapper.resolve_canonical_script(WORKTREE_ROOT) == WORKTREE_ENTRYPOINT
+    assert wrapper.resolve_canonical_script(CHECKOUT_ROOT) == CHECKOUT_ENTRYPOINT
 
 
 def test_installed_skill_docs_describe_stable_entrypoints_and_sync_strategy():
