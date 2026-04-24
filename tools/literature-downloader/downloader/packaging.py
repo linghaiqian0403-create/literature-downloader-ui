@@ -9,25 +9,10 @@ def package_results(base_dir: Path, topic_slug: str, records: list, queries: lis
         (topic_dir / directory_name).mkdir(exist_ok=True)
     manifest = []
     for record in records:
-        manifest.append(
-            {
-                "title": record.candidate.title,
-                "source": record.candidate.source,
-                "doi": record.candidate.doi,
-                "pmid": record.candidate.pmid,
-                "pmcid": record.candidate.pmcid,
-                "access_type": record.access_type.value,
-                "probe_result": record.probe_result,
-                "http_status": record.http_status,
-                "content_type": record.content_type,
-                "detected_format": record.detected_format,
-                "body_char_count": record.body_char_count,
-                "section_count": record.section_count,
-                "reference_count": record.reference_count,
-                "validation_passed": record.validation_passed,
-                "validation_reason": record.validation_reason,
-            }
-        )
+        manifest_row = record.to_dict()
+        candidate = manifest_row.pop("candidate")
+        manifest_row.update(candidate)
+        manifest.append(manifest_row)
     (topic_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
     (topic_dir / "queries.json").write_text(json.dumps(queries, indent=2, ensure_ascii=False))
     (topic_dir / "search_report.md").write_text(
