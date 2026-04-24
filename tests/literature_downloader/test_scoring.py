@@ -64,3 +64,39 @@ def test_score_candidates_prefers_title_hits_over_abstract_hits():
 
     assert ranked[0].title == "Perioperative osteoporosis treatment guide"
     assert ranked[0].relevance_score > ranked[1].relevance_score
+
+
+def test_score_candidates_ignores_malformed_year_for_recency_bonus():
+    candidates = [
+        CandidateRecord(source="pmc", title="Heart treatment overview", abstract="", year="unknown"),
+        CandidateRecord(source="pmc", title="Heart treatment overview", abstract="", year="2024"),
+    ]
+
+    ranked = score_candidates(candidates, topic="heart treatment")
+
+    assert ranked[0].year == "2024"
+    assert ranked[0].relevance_score == 6.25
+    assert ranked[1].relevance_score == 6.0
+
+
+def test_score_candidates_avoids_substring_false_positives():
+    candidates = [
+        CandidateRecord(source="pmc", title="Art therapy update", abstract="", year="2024"),
+        CandidateRecord(source="pmc", title="Heart therapy update", abstract="", year="2024"),
+    ]
+
+    ranked = score_candidates(candidates, topic="art therapy")
+
+    assert ranked[0].title == "Art therapy update"
+    assert ranked[0].relevance_score == 6.25
+    assert ranked[1].relevance_score == 3.25
+
+
+def test_score_candidates_returns_new_records_with_scores():
+    candidate = CandidateRecord(source="pmc", title="Perioperative guide", abstract="", year="2024")
+
+    ranked = score_candidates([candidate], topic="perioperative")
+
+    assert ranked[0] is not candidate
+    assert ranked[0].relevance_score == 3.25
+    assert candidate.relevance_score == 0.0
