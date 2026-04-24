@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from downloader.models import AccessType, CandidateRecord, ProbeRecord
+from downloader.probing import classify_pdf_bytes
 
 
 def test_candidate_and_probe_models_capture_required_fields():
@@ -71,3 +72,15 @@ def test_probe_record_to_dict_is_json_safe():
     assert payload["saved_path"] == "fulltext_markdown/PMC123_example.md"
     assert payload["candidate"]["pmcid"] == "PMC123"
     assert json.loads(json.dumps(payload))["probe_result"] == "xml_body_detected"
+
+
+def test_classify_pdf_bytes_accepts_real_pdf_fixture():
+    payload = Path("tests/literature_downloader/fixtures/fake_pdf.bin").read_bytes()
+    probe = classify_pdf_bytes(payload)
+    assert probe.access_type is AccessType.FULLTEXT_PDF
+
+
+def test_classify_pdf_bytes_rejects_html_error_fixture():
+    payload = Path("tests/literature_downloader/fixtures/fake_html_error.html").read_bytes()
+    probe = classify_pdf_bytes(payload)
+    assert probe.access_type is AccessType.UNREADABLE

@@ -1,0 +1,31 @@
+<article>
+  <front>
+    <article-meta>
+      <article-id pub-id-type="pmc">PMC123</article-id>
+      <title-group>
+        <article-title>Validation of a Full Text PMC Fixture</article-title>
+      </title-group>
+      <abstract>
+        <p>This fixture includes a body, multiple sections, and references so it counts as full text.</p>
+      </abstract>
+    </article-meta>
+  </front>
+  <body>
+    <sec>
+      <title>Introduction</title>
+      <p>Bone health research often begins with a detailed framing of why structured extraction matters for downstream packaging and classification. This paragraph is intentionally verbose so the extracted body text crosses the minimum threshold required by the validation logic. The narrative explains how a downloader should distinguish true full text from partial metadata, short snippets, and abstract-only records. Reliable extraction depends on detecting the body, preserving section structure, and capturing enough readable prose to support human review.</p>
+      <p>The first section continues by describing how a well-formed article body contains connected paragraphs, topic transitions, and enough semantic content to be obviously different from a short citation record. A realistic fixture should therefore include several sentences about trial design, evidence synthesis, and interpretation. The downloader uses these characteristics as a proxy for genuine article access rather than superficial availability. This content is synthetic but shaped to resemble a plausible biomedical article.</p>
+    </sec>
+    <sec>
+      <title>Methods</title>
+      <p>Methods text commonly describes screening rules, data sources, inclusion criteria, and analysis procedures. For this fixture, the important point is simply that a second body section exists and contributes substantial text length. The extraction helper should count this section separately and retain it within the normalized body representation. A robust classifier should also observe that the sectioned body appears alongside front matter and references, which together strengthen the evidence for a full-text article.</p>
+      <p>Additional narrative extends the body beyond a trivial size threshold. The paragraph mentions XML structure, validation metadata, reference detection, and the importance of not counting abstract-only material as success. Even though the wording is generic, it ensures that the final cleaned text comfortably exceeds one thousand characters. That allows the fixture to test the red-green cycle without depending on external network resources or copyrighted content.</p>
+    </sec>
+  </body>
+  <back>
+    <ref-list>
+      <ref id="R1"><mixed-citation>Reference one.</mixed-citation></ref>
+      <ref id="R2"><mixed-citation>Reference two.</mixed-citation></ref>
+    </ref-list>
+  </back>
+</article>

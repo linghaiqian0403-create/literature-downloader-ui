@@ -1,0 +1,13 @@
+<article>
+  <front>
+    <article-meta>
+      <article-id pub-id-type="pmc">PMC124</article-id>
+      <title-group>
+        <article-title>Abstract Only PMC Fixture</article-title>
+      </title-group>
+      <abstract>
+        <p>This fixture intentionally stops at the abstract and does not contain a body.</p>
+      </abstract>
+    </article-meta>
+  </front>
+</article>
