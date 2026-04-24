@@ -15,3 +15,27 @@ def test_deduplicate_candidates_prefers_doi_then_pmcid_then_pmid_then_title():
     assert len(result) == 2
     assert result[0].doi == "10.1/a"
     assert result[1].pmcid == "PMC2"
+
+
+def test_deduplicate_candidates_tracks_transitive_identifier_overlap():
+    candidates = [
+        CandidateRecord(source="pmc", title="Paper A", doi="10.1/a", pmcid="PMC1", pmid="1"),
+        CandidateRecord(source="pubmed", title="Paper A bridge", doi="", pmcid="PMC1", pmid="2"),
+        CandidateRecord(source="crossref", title="Paper A by pmid", doi="", pmcid="", pmid="2"),
+    ]
+
+    result = deduplicate_candidates(candidates)
+
+    assert len(result) == 1
+    assert result[0].doi == "10.1/a"
+
+
+def test_deduplicate_candidates_does_not_collapse_blank_title_fallbacks():
+    candidates = [
+        CandidateRecord(source="pmc", title="   ", doi="", pmcid="", pmid=""),
+        CandidateRecord(source="pubmed", title="\n\t", doi="", pmcid="", pmid=""),
+    ]
+
+    result = deduplicate_candidates(candidates)
+
+    assert len(result) == 2

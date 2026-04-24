@@ -1,31 +1,30 @@
 from downloader.models import CandidateRecord
 
 
-def candidate_identity(candidate: CandidateRecord) -> tuple[str, str]:
+def candidate_identities(candidate: CandidateRecord) -> list[tuple[str, str]]:
+    identities: list[tuple[str, str]] = []
     if candidate.doi:
-        return ("doi", candidate.doi.lower())
+        identities.append(("doi", candidate.doi.lower()))
     if candidate.pmcid:
-        return ("pmcid", candidate.pmcid.lower())
+        identities.append(("pmcid", candidate.pmcid.lower()))
     if candidate.pmid:
-        return ("pmid", candidate.pmid.lower())
+        identities.append(("pmid", candidate.pmid.lower()))
     normalized_title = " ".join(candidate.title.lower().split())
-    return ("title", normalized_title)
+    if normalized_title:
+        identities.append(("title", normalized_title))
+    return identities
 
 
 def deduplicate_candidates(candidates: list[CandidateRecord]) -> list[CandidateRecord]:
     seen: set[tuple[str, str]] = set()
     result: list[CandidateRecord] = []
     for candidate in candidates:
-        identities: list[tuple[str, str]] = []
-        if candidate.doi:
-            identities.append(("doi", candidate.doi.lower()))
-        if candidate.pmcid:
-            identities.append(("pmcid", candidate.pmcid.lower()))
-        if candidate.pmid:
-            identities.append(("pmid", candidate.pmid.lower()))
+        identities = candidate_identities(candidate)
         if not identities:
-            identities.append(candidate_identity(candidate))
+            result.append(candidate)
+            continue
         if any(identity in seen for identity in identities):
+            seen.update(identities)
             continue
         seen.update(identities)
         result.append(candidate)
