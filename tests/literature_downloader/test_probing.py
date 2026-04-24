@@ -78,9 +78,21 @@ def test_classify_pdf_bytes_accepts_real_pdf_fixture():
     payload = Path("tests/literature_downloader/fixtures/fake_pdf.bin").read_bytes()
     probe = classify_pdf_bytes(payload)
     assert probe.access_type is AccessType.FULLTEXT_PDF
+    assert probe.http_status == 0
+    assert probe.content_type == ""
 
 
 def test_classify_pdf_bytes_rejects_html_error_fixture():
     payload = Path("tests/literature_downloader/fixtures/fake_html_error.html").read_bytes()
     probe = classify_pdf_bytes(payload)
+    assert probe.access_type is AccessType.UNREADABLE
+    assert probe.http_status == 0
+    assert probe.content_type == ""
+
+
+def test_classify_pdf_bytes_rejects_large_fake_pdf_garbage():
+    payload = b"%PDF-1.4\n" + (b"garbage" * 2000)
+
+    probe = classify_pdf_bytes(payload)
+
     assert probe.access_type is AccessType.UNREADABLE
