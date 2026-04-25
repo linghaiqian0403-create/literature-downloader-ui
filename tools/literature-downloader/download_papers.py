@@ -38,6 +38,8 @@ def main() -> int:
 
     print(f"topic: {result.topic}")
     print(f"output_dir: {result.topic_dir}")
+    print(f"strict: {result.summary['strict']}")
+    print(f"broad: {result.summary['broad']}")
     print(f"fulltext_pdf: {result.summary['fulltext_pdf']}")
     print(f"fulltext_markdown: {result.summary['fulltext_markdown']}")
     print(f"abstract_only: {result.summary['abstract_only']}")

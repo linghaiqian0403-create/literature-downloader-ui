@@ -1,0 +1,82 @@
+[
+  {
+    "query": "帮我下载围手术期骨质疏松治疗相关全文文献到工作空间，尽量多下能读的全文，pdf 或 markdown 都可以。",
+    "should_trigger": true
+  },
+  {
+    "query": "download papers about perioperative osteoporosis treatment and save readable full text into the workspace",
+    "should_trigger": true
+  },
+  {
+    "query": "我想做一个课题，主题是糖尿病足治疗，帮我自动检索并下载相关论文全文到本地目录。",
+    "should_trigger": true
+  },
+  {
+    "query": "collect full-text studies on immune checkpoint inhibitors for melanoma and save them under the workspace for me",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我把阿尔茨海默病早筛相关的文献尽量下载下来，能下全文就下全文，放到工作空间里。",
+    "should_trigger": true
+  },
+  {
+    "query": "please gather papers on CRISPR delivery methods, download local copies when full text is available, and keep the results in the workspace",
+    "should_trigger": true
+  },
+  {
+    "query": "我老板要我今天下好‘骨质疏松+脊柱手术围术期管理’的论文，帮我直接检索下载，别只给我链接。",
+    "should_trigger": true
+  },
+  {
+    "query": "find readable full-text literature on CAR-T toxicity management and save the papers locally, not just citations",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我收集并下载关于儿童哮喘长期管理的研究论文，优先全文。",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a local folder of papers about osteoporosis medication adherence, can you fetch and download the full texts you can access?",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我搜一下围手术期骨质疏松治疗有哪些高质量研究，先给我一个综述就行。",
+    "should_trigger": false
+  },
+  {
+    "query": "find papers about perioperative osteoporosis treatment",
+    "should_trigger": false
+  },
+  {
+    "query": "总结这篇已经下载好的论文，文件在 workspace/papers/paper1.pdf。",
+    "should_trigger": false
+  },
+  {
+    "query": "can you turn these citations into BibTeX for my manuscript?",
+    "should_trigger": false
+  },
+  {
+    "query": "我有一堆 PMID，帮我整理成表格，按年份和作者排序。",
+    "should_trigger": false
+  },
+  {
+    "query": "search PubMed for recent osteoporosis guidelines and show me the top 10 links",
+    "should_trigger": false
+  },
+  {
+    "query": "把这篇英文论文翻译成中文，文件我已经放在工作空间里了。",
+    "should_trigger": false
+  },
+  {
+    "query": "I already have the PDFs, just help me extract the abstracts into a CSV",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我对比两篇论文的结论差异，不需要下载新文献。",
+    "should_trigger": false
+  },
+  {
+    "query": "make me a reading list on osteoporosis therapy with title, year, and journal only",
+    "should_trigger": false
+  }
+]
