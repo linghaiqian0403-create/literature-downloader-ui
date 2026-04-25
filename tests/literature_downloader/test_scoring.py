@@ -1,4 +1,4 @@
-from downloader.models import CandidateRecord
+from downloader.models import CandidateRecord, MatchTier
 from downloader.scoring import score_candidates
 from downloader.search_sources import deduplicate_candidates
 
@@ -100,3 +100,63 @@ def test_score_candidates_returns_new_records_with_scores():
     assert ranked[0] is not candidate
     assert ranked[0].relevance_score == 3.25
     assert candidate.relevance_score == 0.0
+
+
+def test_score_candidates_preserves_match_metadata_on_ranked_records():
+    candidate = CandidateRecord(
+        source="pmc",
+        title="Perioperative guide",
+        abstract="",
+        year="2024",
+        match_tier=MatchTier.STRICT,
+        match_score=4.25,
+        match_reasons=["all topic terms in title"],
+    )
+
+    ranked = score_candidates([candidate], topic="perioperative")
+
+    assert ranked[0].match_tier is MatchTier.STRICT
+    assert ranked[0].match_score == 4.25
+    assert ranked[0].match_reasons == ["all topic terms in title"]
+
+
+def test_score_candidates_assigns_match_tier_metadata_when_missing():
+    candidates = [
+        CandidateRecord(
+            source="pmc",
+            title="Perioperative osteoporosis treatment guide",
+            abstract="Practice recommendations",
+            year="2024",
+        ),
+        CandidateRecord(
+            source="pmc",
+            title="Bone health guide",
+            abstract="Discusses perioperative osteoporosis treatment in detail",
+            year="2024",
+        ),
+    ]
+
+    ranked = score_candidates(candidates, topic="perioperative osteoporosis treatment")
+
+    assert ranked[0].match_tier is MatchTier.STRICT
+    assert ranked[0].match_score == ranked[0].relevance_score
+    assert ranked[0].match_reasons == ["all topic terms in title"]
+    assert ranked[1].match_tier is MatchTier.BROAD
+    assert ranked[1].match_score == ranked[1].relevance_score
+    assert ranked[1].match_reasons == ["partial topic match"]
+
+
+def test_score_candidates_assigns_broad_tier_to_positive_score_without_explicit_match_metadata():
+    candidate = CandidateRecord(
+        source="pmc",
+        title="General medicine update",
+        abstract="No lexical overlap with the requested topic.",
+        year="2024",
+    )
+
+    ranked = score_candidates([candidate], topic="perioperative osteoporosis treatment")
+
+    assert ranked[0].relevance_score == 0.25
+    assert ranked[0].match_tier is MatchTier.BROAD
+    assert ranked[0].match_score == ranked[0].relevance_score
+    assert ranked[0].match_reasons == ["positive relevance score"]

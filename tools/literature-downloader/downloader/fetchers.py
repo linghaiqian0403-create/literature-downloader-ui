@@ -4,6 +4,9 @@ from pathlib import Path
 from downloader.models import AccessType, ProbeRecord
 
 
+MAX_FILENAME_LENGTH = 180
+
+
 def _slugify_filename(value: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return slug or "paper"
@@ -19,6 +22,8 @@ def _build_output_path(topic_dir: Path, record: ProbeRecord, suffix: str) -> Pat
         record.candidate.pmcid or record.candidate.pmid or record.candidate.doi or "record"
     )
     title_slug = _slugify_filename(record.candidate.title)
+    max_title_length = max(16, MAX_FILENAME_LENGTH - len(identifier) - len(suffix) - 1)
+    title_slug = title_slug[:max_title_length].rstrip("-") or "paper"
     return topic_dir / record.access_type.value / f"{identifier}-{title_slug}{suffix}"
 
 
@@ -32,6 +37,12 @@ def _require_binary_payload(payload: str | bytes) -> bytes:
     if not isinstance(payload, bytes):
         raise TypeError("payload must be bytes for pdf artifacts")
     return payload
+
+
+def fetch_pmc_markdown_payload(record: ProbeRecord) -> str | None:
+    if record.access_type is not AccessType.FULLTEXT_MARKDOWN:
+        return None
+    return record.rendered_markdown
 
 
 def save_fetched_artifact(topic_dir: Path, record: ProbeRecord, payload: str | bytes) -> Path:

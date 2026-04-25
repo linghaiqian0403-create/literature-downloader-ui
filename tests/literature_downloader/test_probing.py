@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from downloader.models import AccessType, CandidateRecord, ProbeRecord
-from downloader.probing import classify_pdf_bytes
+from downloader.probing import classify_pdf_bytes, probe_pmc_candidate
 
 
 def test_candidate_and_probe_models_capture_required_fields():
@@ -109,3 +109,17 @@ def test_classify_pdf_bytes_rejects_marker_only_pseudo_pdf():
     probe = classify_pdf_bytes(payload)
 
     assert probe.access_type is AccessType.UNREADABLE
+
+
+def test_probe_pmc_candidate_returns_fulltext_markdown_for_valid_xml(monkeypatch):
+    xml_text = Path("tests/literature_downloader/fixtures/pmc_full.xml").read_text()
+
+    monkeypatch.setattr("downloader.probing.fetch_pmc_xml_text", lambda candidate: xml_text, raising=False)
+    candidate = CandidateRecord(source="pmc", title="Example", pmcid="PMC123")
+
+    record = probe_pmc_candidate(candidate)
+
+    assert record.access_type is AccessType.FULLTEXT_MARKDOWN
+    assert record.validation_passed is True
+    assert record.detected_format == "pmc_xml"
+    assert "## Introduction" in record.rendered_markdown

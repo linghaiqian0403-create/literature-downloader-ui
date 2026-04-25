@@ -1,7 +1,7 @@
 import re
 from dataclasses import replace
 
-from downloader.models import CandidateRecord
+from downloader.models import CandidateRecord, MatchTier
 
 
 TERM_PATTERN = re.compile(r"[a-z0-9]+")
@@ -20,6 +20,31 @@ def parse_year(year: str) -> int | None:
     return int(normalized)
 
 
+def _match_metadata(
+    candidate: CandidateRecord,
+    topic_terms: set[str],
+    title_terms: set[str],
+    abstract_terms: set[str],
+    relevance_score: float,
+) -> tuple[MatchTier | None, float, list[str]]:
+    if candidate.match_tier is not None:
+        return candidate.match_tier, candidate.match_score, list(candidate.match_reasons)
+
+    if not topic_terms:
+        return None, candidate.match_score, list(candidate.match_reasons)
+
+    if topic_terms.issubset(title_terms):
+        return MatchTier.STRICT, relevance_score, ["all topic terms in title"]
+
+    if topic_terms & (title_terms | abstract_terms):
+        return MatchTier.BROAD, relevance_score, ["partial topic match"]
+
+    if relevance_score > 0:
+        return MatchTier.BROAD, relevance_score, ["positive relevance score"]
+
+    return None, candidate.match_score, list(candidate.match_reasons)
+
+
 def score_candidates(candidates: list[CandidateRecord], topic: str) -> list[CandidateRecord]:
     terms = tokenize(topic)
     scored: list[CandidateRecord] = []
@@ -35,5 +60,20 @@ def score_candidates(candidates: list[CandidateRecord], topic: str) -> list[Cand
         year = parse_year(candidate.year)
         if year is not None and year >= RECENT_YEAR_THRESHOLD:
             score += RECENCY_BONUS
-        scored.append(replace(candidate, relevance_score=score))
+        match_tier, match_score, match_reasons = _match_metadata(
+            candidate,
+            topic_terms=terms,
+            title_terms=title_terms,
+            abstract_terms=abstract_terms,
+            relevance_score=score,
+        )
+        scored.append(
+            replace(
+                candidate,
+                relevance_score=score,
+                match_tier=match_tier,
+                match_score=match_score,
+                match_reasons=match_reasons,
+            )
+        )
     return sorted(scored, key=lambda item: item.relevance_score, reverse=True)
